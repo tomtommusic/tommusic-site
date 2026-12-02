@@ -894,12 +894,29 @@ $('notes').addEventListener('input', () => { DIRTY = true; renderStamps(); });
 ['f-title', 'f-artist'].forEach(id => $(id).addEventListener('input', e => { e.target.dataset.touched = '1'; DIRTY = true; }));
 $('save').addEventListener('click', saveToLibrary);
 $('q').addEventListener('input', renderLib);
-// raccourcis clavier : espace = lecture/pause, flèches haut/bas = transposition
+// raccourcis clavier (comme YouTube) : espace/K = lecture/pause, ←/→ = ±5 s, J/L = ±10 s,
+// 0 = début, flèches haut/bas = transposition
 document.addEventListener('keydown', e => {
-  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || e.ctrlKey || e.metaKey || e.altKey || $('v-ec').hidden) return;
-  if (e.key === ' ' && SRC && P.canSeek()) { e.preventDefault(); togglePlay(); }
-  else if (e.key === 'ArrowUp') { e.preventDefault(); setST(ST + 1); }
-  else if (e.key === 'ArrowDown') { e.preventDefault(); setST(ST - 1); }
+  const ae = document.activeElement, tag = ae ? ae.tagName : '';
+  const typing = tag === 'TEXTAREA' || tag === 'SELECT' || (ae && ae.isContentEditable) ||
+    (tag === 'INPUT' && !/^(checkbox|radio|button|range)$/i.test(ae.type));
+  if (typing || e.ctrlKey || e.metaKey || e.altKey || $('v-ec').hidden) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const jump = d => {
+    const t = P.time(); if (t == null || !P.canSeek()) return;
+    const D = P.dur(); P.seek(D ? Math.min(D - 0.5, t + d) : t + d); setTimeout(updateTransport, 120);
+  };
+  let done = true;
+  if ((k === ' ' || k === 'k') && SRC && P.canSeek()) togglePlay();
+  else if (k === 'ArrowRight') jump(5);
+  else if (k === 'ArrowLeft') jump(-5);
+  else if (k === 'l') jump(10);
+  else if (k === 'j') jump(-10);
+  else if (k === '0' || k === 'Home') { if (P.canSeek()) { P.seek(0); setTimeout(updateTransport, 120); } }
+  else if (k === 'ArrowUp') setST(ST + 1);
+  else if (k === 'ArrowDown') setST(ST - 1);
+  else done = false;
+  if (done) { e.preventDefault(); if (tag === 'BUTTON' || tag === 'SUMMARY' || tag === 'INPUT') ae.blur(); }
 });
 window.addEventListener('beforeunload', e => { if (DIRTY || CAP) { e.preventDefault(); e.returnValue = ''; } });
 
