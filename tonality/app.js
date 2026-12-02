@@ -231,7 +231,7 @@ function loadYouTube(id, fromLib) {
           const d = YTP.getDuration(); if (d > 0) DUR = d;
           applyTempo(); renderAll();
         },
-        onStateChange: () => { updateTransport(); const d = YTP && YTP.getDuration ? YTP.getDuration() : 0; if (d > 0 && Math.abs(d - DUR) > 0.5) { DUR = d; renderAll(); } },
+        onStateChange: e => { if (e && e.data === 1 && needsEngine()) { try { YTP.pauseVideo(); } catch (er) { } askEngine(false); } updateTransport(); const d = YTP && YTP.getDuration ? YTP.getDuration() : 0; if (d > 0 && Math.abs(d - DUR) > 0.5) { DUR = d; renderAll(); } },
         onError: e => ytError(e.data)
       }
     });
@@ -408,6 +408,7 @@ const P = {
     return false;
   },
   async play() {
+    if (needsEngine()) return askEngine(true);
     if (SRC && SRC.type === 'file' && media) { await connectMedia(); media.playbackRate = TEMPO; return media.play().catch(() => { }); }
     const p = ytp(); if (p) p.playVideo();
   },
@@ -420,6 +421,14 @@ const P = {
   },
   canSeek() { return !!(SRC && ((SRC.type === 'file' && media) || (SRC.type === 'youtube' && ytp()))); }
 };
+// YouTube dans Tonality : jouer sans le son transposé ne sert à rien (pas d'analyse, pas de transposition).
+// On lance donc l'activation au lieu de jouer; la vidéo démarre toute seule une fois le moteur prêt.
+function needsEngine() { return !!(SRC && SRC.type === 'youtube' && canCapture && !CAP && ytp()); }
+function askEngine(gesture) {
+  if (gesture) { activate(); return; }
+  setStatus($('src-status'), 'Pour que Tonality analyse et transpose la chanson, clique d\'abord sur « Activer le son transposé » : la vidéo démarrera toute seule ensuite.', 'err');
+  const b = $('activate'); if (b && !b.hidden) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); try { b.focus({ preventScroll: true }); } catch (er) { } }
+}
 function togglePlay() { if (P.playing()) P.pause(); else P.play(); setTimeout(updateTransport, 120); }
 function applyTempo() {
   if (SRC && SRC.type === 'file' && media) { media.playbackRate = TEMPO; $('tempo-note').textContent = 'Le tempo change sans changer la hauteur.'; }
