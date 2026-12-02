@@ -146,12 +146,14 @@ let FINISH_FAIL = 0;
 async function finishRun() {
   if (!RUN || RUN.kind !== 'yt' || RUN.finishing) return;
   RUN.finishing = true; PR.sync();
-  while (MLBUSY) await new Promise(r => setTimeout(r, 100));
+  for (let k = 0; MLBUSY && k < 600; k++) await new Promise(r => setTimeout(r, 100));   // au plus 60 s d'attente
   MLBUSY = true;
   let ok = false;
   try {
-    const r = LV.total > 5 ? await mlRun(true, true) : null;
-    const best = r && r.beats.length >= 8 ? r : MLA && MLA.beats.length >= 8 ? MLA : null;   // au pire, on garde la grille provisoire
+    // vérification finale, avec délai de sécurité : si elle n'aboutit pas, on garde la grille actuelle
+    const r = LV.total > 5 ? await Promise.race([mlRun(true, true), new Promise(res => setTimeout(() => res(null), 240000))]) : null;
+    const keep = MLLOCK && MLLOCK.beats.length >= 8 ? MLLOCK : null;
+    const best = r && r.beats.length >= 8 ? r : keep || (MLA && MLA.beats.length >= 8 ? MLA : null);   // au pire, on garde la grille actuelle
     const dur = P.dur() || 0, partial = !!(dur > 30 && ((r && r.cov) != null ? r.cov : covered()) < dur * 0.95);
     if (best) { MLLOCK = Object.assign({}, best, { done: true, partial }); MLA = best; MLSTATE = 'done'; changed(); DIRTY = true; ok = true; }
   } catch (e) { console.warn('Tonality : fin d\'analyse impossible', e); if (MLA && MLA.beats.length >= 8) { MLLOCK = Object.assign({}, MLA, { done: true }); changed(); DIRTY = true; ok = true; } }
@@ -740,6 +742,7 @@ PR.sync = () => {
   let mode = 'none';
   if (!SRC) mode = 'nosrc';
   else if (MANUAL) mode = 'tap';
+  else if (RUN && RUN.finishing && MLLOCK) mode = 'lock';   // fin de chanson : la grille est déjà fixée, la vérification se fait en silence
   else if (RUN) mode = 'run';
   else if (MLLOCK) mode = 'lock';
   else if (useDsp()) mode = 'dsp';
