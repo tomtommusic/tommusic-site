@@ -211,7 +211,7 @@ function rawTempo() { // {beats, downs} de la meilleure source, ou null
     const end = MLLOCK.beats[MLLOCK.beats.length - 1] - 2.5;
     if (MLA.beats[MLA.beats.length - 1] > end + 4) {
       const cut = (a, b) => a.filter(t => t <= end).concat(b.filter(t => t > end + 0.1));
-      return { beats: cut(MLLOCK.beats, MLA.beats), downs: cut(MLLOCK.downs, MLA.downs), heard: MLA.heard, partial: true };
+      return { beats: cut(MLLOCK.beats, MLA.beats), downs: cut(MLLOCK.downs, MLA.downs), heard: MLA.heard, partial: true, done: true };   // vérifié par le grand modèle : son verdict prime
     }
   }
   if (MLLOCK) return MLLOCK;
@@ -302,23 +302,29 @@ function grid() {
     beats = beats.filter((_, i) => i % 2 === par); downIdx = downIdx.filter(i => i % 2 === par).map(i => (i - par) / 2); autoMeter = 3; p *= 2;
   }
   const meter0 = autoMeter;
-  // « 1 » : vote sur toute la chanson. On ne change de place qu'après au moins 6 mesures de suite qui le demandent.
+  // « 1 » : chemin le plus cohérent sur toute la chanson (Viterbi). Chaque premier temps détecté vote pour une
+  // position; changer de place coûte SW votes, donc il faut plusieurs mesures nettes pour déplacer le « 1 ».
+  // Robuste aux erreurs éparses du modèle, et une intro mal comprise n'entraîne plus le reste de la chanson.
   const phases = [];
   if (downIdx.length) {
-    const res = downIdx.map(i => ((i % meter0) + meter0) % meter0);
-    const vote = rs => { const c = new Array(meter0).fill(0); rs.forEach(r => c[r]++); let b = 0; for (let r = 1; r < meter0; r++) if (c[r] > c[b]) b = r; return { r: b, share: c[b] / rs.length }; };
-    let cur = vote(res.slice(0, 8)).r;
-    if (REF && !raw.done && REF.anchor != null && !MANUAL) {     // garder le « 1 » déjà entendu, sauf si toute la chanson dit le contraire
-      const ri = ((nearestIdx(beats, REF.anchor) % meter0) + meter0) % meter0, all = vote(res);
-      cur = all.r !== ri && all.share > 0.75 && res.length >= 8 ? all.r : ri;
+    const res = downIdx.map(i => ((i % meter0) + meter0) % meter0), SW = 5, n = res.length;
+    let ri = -1;
+    if (REF && !raw.done && REF.anchor != null && !MANUAL) ri = ((nearestIdx(beats, REF.anchor) % meter0) + meter0) % meter0;
+    let prev = []; for (let r = 0; r < meter0; r++) prev.push(ri >= 0 && r !== ri ? 2 * SW : 0);   // garder le « 1 » déjà entendu
+    const back = [];
+    for (let j = 0; j < n; j++) {
+      let bi = 0; for (let r = 1; r < meter0; r++) if (prev[r] < prev[bi]) bi = r;
+      const cur = [], bk = [];
+      for (let r = 0; r < meter0; r++) {
+        const stay = prev[r] <= prev[bi] + SW;
+        bk.push(stay ? r : bi); cur.push((stay ? prev[r] : prev[bi] + SW) + (res[j] === r ? 0 : 1));
+      }
+      back.push(bk); prev = cur;
     }
-    phases.push({ from: -Infinity, r: cur });
-    for (let j = 0; j < res.length;) {
-      if (res[j] === cur) { j++; continue; }
-      let k = j; while (k < res.length && res[k] === res[j]) k++;
-      if (k - j >= 6) { cur = res[j]; phases.push({ from: downIdx[j], r: cur }); }
-      j = k;
-    }
+    let r = 0; for (let k = 1; k < meter0; k++) if (prev[k] < prev[r] || (prev[k] === prev[r] && k === ri)) r = k;
+    const path = new Array(n); for (let j = n - 1; j >= 0; j--) { path[j] = r; r = back[j][r]; }
+    phases.push({ from: -Infinity, r: path[0] });
+    for (let j = 1; j < n; j++) if (path[j] !== path[j - 1]) phases.push({ from: downIdx[j], r: path[j] });
   } else phases.push({ from: -Infinity, r: 0 });
   // corrections : 2× plus vite / plus lent
   let rOf = i => { let r = phases[0].r; for (const ph of phases) if (ph.from <= i) r = ph.r; return r; };
