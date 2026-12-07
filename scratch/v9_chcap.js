@@ -1,0 +1,24 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright'), fs = require('fs');
+const tb = JSON.parse(fs.readFileSync('batterie_long.json', 'utf8')), truth = { beats: tb, downs: tb.filter((_, i) => i % 4 === 0) };
+const DELAY = +process.argv[2] || 0;
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: false, args: ['--autoplay-policy=no-user-gesture-required', '--auto-select-tab-capture-source-by-title=Tonality'] });
+  const c = await b.newContext({ viewport: { width: 1360, height: 1000 } });
+  await c.route(/youtube\.com\/iframe_api/, r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync('fake_yt_q.js', 'utf8') }));
+  await c.route(/fonts|ytimg/, r => r.abort());
+  const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('http://localhost:8765/tonality/?demo');
+  await p.fill('#url', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); await p.click('.round'); await p.waitForTimeout(1500);
+  const popP = c.waitForEvent('page'); await p.click('#activate'); const pop = await popP; await pop.waitForLoadState();
+  pop.on('pageerror', e => errs.push('moteur: ' + e.message));
+  await pop.click('#go'); await pop.waitForTimeout(1500);
+  if (DELAY) await pop.evaluate(d => { const set = Object.getOwnPropertyDescriptor(window.ENG, 'onChunk'); let f = ENG.onChunk; Object.defineProperty(ENG, 'onChunk', { get: () => f && ((...a) => setTimeout(() => f(...a), d + Math.random() * 30)), set: v => f = v }); }, DELAY);
+  await p.bringToFront();
+  await p.evaluate(() => { P.seek(0); P.play(); });
+  const t0 = Date.now();
+  await p.waitForFunction(() => window.CH && CH.has(), null, { timeout: 500000 });
+  await p.waitForTimeout(2500);
+  console.log('accords après', Math.round((Date.now() - t0) / 1000), 's de lecture :', await p.evaluate(() => [...document.querySelectorAll('#bars .bar')].slice(0, 20).map(c => (c.querySelector('.chd') || {}).textContent).join(' | ')));
+  console.log(errs.filter(e => !/ERR_FAILED/.test(e)));
+  await b.close();
+})();

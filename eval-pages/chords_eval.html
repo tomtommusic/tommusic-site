@@ -1,0 +1,40 @@
+<!doctype html><meta charset=utf-8><title>chords eval</title>
+<script src="../beatml.js"></script><script src="../chart-engine.js"></script>
+<script>
+const E = window.ChartEngine;
+const W = new Worker('../chordml-worker.js?v=1'); let seq = 0; const pend = new Map();
+W.onmessage = e => { const p = pend.get(e.data.id); if (!p || e.data.progress != null) return; pend.delete(e.data.id); e.data.ok ? p.res(e.data.result) : p.rej(e.data.error); };
+const cmRun = y => new Promise((res, rej) => { const id = ++seq; pend.set(id, { res, rej }); const c = new Float32Array(y); W.postMessage({ id, type: 'analyze', base: new URL('../', location.href).href, y: c }, [c.buffer]); });
+const CMQ = { min: 'min', '': 'maj', '7': '7', maj7: 'maj7', min7: 'm7', dim: 'dim', hdim7: 'm7b5', sus4: 'sus4', sus2: 'sus2', min6: 'm6', maj6: '6', dim7: 'dim7', aug: 'aug' }, CMPC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+async function decode(url) { const ab = await (await fetch(url)).arrayBuffer(); const oc = new OfflineAudioContext(1, 1, 44100); const b = await oc.decodeAudioData(ab); return { x: b.getChannelData(0), sr: b.sampleRate }; }
+async function to22k(x, sr) { const len = Math.ceil(x.length * E.SR / sr), oc = new OfflineAudioContext(1, len, E.SR); const b = oc.createBuffer(1, x.length, sr); b.copyToChannel(x, 0); const s = oc.createBufferSource(); s.buffer = b; s.connect(oc.destination); s.start(); return (await oc.startRendering()).getChannelData(0); }
+// score majmin : part du temps où fondamentale et majeur/mineur sont justes
+function score(pred, truth) { // pred: [{t0,t1,r,m}] ; truth: [[t0,t1,[r,m]|null]]
+  let ok = 0, tot = 0;
+  for (const [a, b, c] of truth) { if (!c) continue; for (let t = a + 0.025; t < b; t += 0.05) { tot++; const p = pred.find(x => t >= x.t0 && t < x.t1); if (p && p.r === c[0] && p.m === c[1]) ok++; } }
+  return tot ? ok / tot : 0;
+}
+window.runChords = async (names) => {
+  const T = await (await fetch('truth.json')).json(), C = await (await fetch('chords_truth.json')).json(), res = [];
+  const cl = BeatML.create(); await cl.load(); const BM = await (await fetch('/tonality/_eval/beats_ml.json')).json();
+  for (const name of names) {
+    const { x, sr } = await decode('audio/' + T[name].wav.split('/').pop());
+    const bt = BM[name];
+    const beats = bt.beats; const y = await to22k(x, sr);
+    const feat = await E.extract(y);
+    const cmr = await cmRun(y), idx = {}; cmr.vocab.forEach((v, i) => { if (v === 'N' || v === 'X') return; const [r, q] = v.split(':'); idx[(CMPC[r[0]] + (r[1] === '#' ? 1 : 0)) % 12 + ':' + (CMQ[q || ''] || q)] = i; }); const NI = cmr.vocab.indexOf('N');
+    const P = beats.map((x, i) => { const e = i + 1 < beats.length ? beats[i + 1] : x + 0.5, i0 = Math.min(cmr.frames - 1, Math.floor(x / cmr.frame)), i1 = Math.min(cmr.frames, Math.max(i0 + 1, Math.floor(e / cmr.frame))); const m = new Float64Array(170); for (let f = i0; f < i1; f++) for (let k = 0; k < 170; k++) m[k] += cmr.logits[f * 170 + k] / (i1 - i0); let mx = -1e9; for (const v of m) mx = Math.max(mx, v); let sm = 0; for (let k = 0; k < 170; k++) { m[k] = Math.exp(m[k] - mx); sm += m[k]; } for (let k = 0; k < 170; k++) m[k] /= sm; return m; });
+    const w = window.CMW == null ? 0.15 : window.CMW;
+    const dec = E.decode(feat, beats, { vocab: 'sept', minBeats: 2, inversions: true, extra: w ? (b, ch) => { const i = idx[ch.r + ':' + ch.q]; return i == null ? 0 : w * P[b][i]; } : null, extraNC: w ? b => w * P[b][NI] : null });
+    // mesure et phase depuis les premiers temps
+    const di = bt.downs.map(t => beats.reduce((bi, b, i) => Math.abs(b - t) < Math.abs(beats[bi] - t) ? i : bi, 0));
+    const cnt = {}; for (let i = 1; i < di.length; i++) { const n = di[i] - di[i - 1]; cnt[n] = (cnt[n] || 0) + 1; }
+    let meter = 4, bc = 0; for (const [n, c] of Object.entries(cnt)) if (c > bc && +n >= 2 && +n <= 7) { bc = c; meter = +n; }
+    const phase = di.length ? di[0] % meter : 0;
+    const tidy = E.tidyChords(dec.chords, meter, phase, { passing: true });
+    const mk = cs => cs.map((c, i) => ({ t0: beats[i], t1: i + 1 < beats.length ? beats[i + 1] : beats[i] + 0.5, r: c && c.r >= 0 ? c.r : -1, m: c && E.MINOR_Q.has(c.q) ? 'min' : 'maj' }));
+    res.push({ name, raw: score(mk(dec.chords), C[name]), tidy: score(mk(tidy), C[name]) });
+  }
+  return res;
+};
+</script>

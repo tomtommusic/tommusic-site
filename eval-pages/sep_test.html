@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><body><script>
+window.runSep = async (cpu) => {
+  const buf = await (await fetch('sep_mix.f32')).arrayBuffer(), a = new Float32Array(buf), n = a.length / 2;
+  const left = a.slice(0, n), right = a.slice(n);
+  const w = new Worker('../stems-worker.js?v=1', { type: 'module' });
+  const log = [];
+  return await new Promise((res) => {
+    w.onmessage = e => { const d = e.data; if (d.type === 'prog') log.push([+d.p.toFixed(2), Math.round(d.eta)]); if (d.type === 'ready') log.push('ep ' + d.ep);
+      if (d.type === 'error') res({ err: d.msg, log });
+      if (d.type === 'done') { window.__stems = d.stems; res({ log, n, names: d.names, ep: d.ep }); } };
+    w.onerror = e => res({ err: 'worker ' + e.message, log });
+    w.postMessage({ type: 'separate', left, right, cpu });
+  });
+};
+</script>

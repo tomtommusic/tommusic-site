@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8><title>fast</title>
+<script src="../beatml.js"></script>
+<script>
+function fmeasure(est, ref, tol = 0.07) {
+  if (!ref.length || !est.length) return 0; const used = new Set(); let hit = 0;
+  for (const r of ref) { let bj = -1, bd = tol; est.forEach((e, j) => { const d = Math.abs(e - r); if (!used.has(j) && d <= bd) { bd = d; bj = j; } }); if (bj >= 0) { used.add(bj); hit++; } }
+  const p = hit / est.length, rc = hit / ref.length; return p + rc ? 2 * p * rc / (p + rc) : 0;
+}
+async function capture(url, rate) {
+  const ctx = new AudioContext({ sampleRate: 48000 }), a = new Audio(url); a.preservesPitch = true; a.playbackRate = rate;
+  const src = ctx.createMediaElementSource(a), sp = ctx.createScriptProcessor(4096, 1, 1), z = ctx.createGain(); z.gain.value = 0;
+  const ch = []; let t0 = null;
+  src.connect(sp); sp.connect(z); z.connect(ctx.destination);
+  sp.onaudioprocess = e => { if (t0 == null && !a.paused) t0 = a.currentTime; ch.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+  await new Promise(r => { a.oncanplaythrough = r; a.load(); });
+  const start = a.currentTime; await a.play(); const startPerf = ctx.currentTime;
+  await new Promise(r => a.onended = r); await new Promise(r => setTimeout(r, 300));
+  sp.onaudioprocess = null; ctx.close();
+  const n = ch.reduce((s, x) => s + x.length, 0), x = new Float32Array(n); let o = 0; for (const c of ch) { x.set(c, o); o += c.length; }
+  // supprime le silence du début (avant la lecture)
+  let i0 = 0; while (i0 < x.length && Math.abs(x[i0]) < 1e-5) i0++;
+  return { x, sr: 48000, i0 };
+}
+window.runFast = async (names, rate) => {
+  const T = await (await fetch('truth.json')).json(), res = [];
+  const cl = BeatML.create(); await cl.load();
+  for (const name of names) {
+    const tr = T[name], url = 'audio/' + tr.wav.split('/').pop();
+    const c0 = await capture(url, rate), x = c0.x.subarray(c0.i0), sr = c0.sr;
+    // alignement : on cherche le décalage qui maximise le score (latence de capture inconnue)
+    const ra = await BeatML.analyzeBuffer(cl, x, sr), rb = await BeatML.analyzeBuffer(cl, x, sr * rate);
+    const best = (r, scale) => { let b = { off: 0, beat: 0, down: 0 }; for (let off = -1; off <= 1; off += 0.005) { const bt = r.beats.map(t => t * scale + off), dn = r.downs.map(t => t * scale + off); const f = fmeasure(bt, tr.beats); if (f > b.beat) b = { off: +off.toFixed(3), beat: f, down: fmeasure(dn, tr.downs) }; } return b; };
+    res.push({ name, brut: best(ra, rate), octave: best(rb, 1) });
+  }
+  return res;
+};
+</script>

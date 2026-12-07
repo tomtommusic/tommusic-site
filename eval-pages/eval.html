@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8><title>eval</title>
+<script src="../tempo.js"></script><script src="../beatml.js"></script>
+<script>
+function fmeasure(est, ref, tol = 0.07) {
+  if (!ref.length || !est.length) return 0; const used = new Set(); let hit = 0;
+  for (const r of ref) { let bj = -1, bd = tol; est.forEach((e, j) => { const d = Math.abs(e - r); if (!used.has(j) && d <= bd) { bd = d; bj = j; } }); if (bj >= 0) { used.add(bj); hit++; } }
+  const p = hit / est.length, rc = hit / ref.length; return p + rc ? 2 * p * rc / (p + rc) : 0;
+}
+async function decode(url) { const ab = await (await fetch(url)).arrayBuffer(); const oc = new OfflineAudioContext(1, 1, 44100); const b = await oc.decodeAudioData(ab); return { x: b.getChannelData(0), sr: b.sampleRate }; }
+window.runEval = async (names, opts = {}) => {
+  const T = await (await fetch('truth.json')).json(), res = [];
+  if (opts.ml) { window.__cl = window.__cl || BeatML.create(opts.model ? { model: opts.model } : undefined); await window.__cl.load(); }
+  for (const name of names) {
+    const tr = T[name], { x, sr } = await decode('audio/' + tr.wav.split('/').pop());
+    const row = { name };
+    if (opts.dsp !== false) {
+      const tk = new TonalityTempo.Tracker(sr); for (let i = 0; i < x.length; i += 8192) tk.push(x.subarray(i, i + 8192), i / sr, 1);
+      const a = tk.analyze();
+      if (a) { const downs = a.beats.filter((_, i) => ((i - a.downbeat4) % 4 + 4) % 4 === 0); row.dspBeat = fmeasure(a.beats, tr.beats); row.dspDown = fmeasure(downs, tr.downs); row.dspBpm = a.bpm; }
+      else { row.dspBeat = 0; row.dspDown = 0; }
+    }
+    if (opts.ml) {
+      window.__cl = window.__cl || BeatML.create(opts.model ? { model: opts.model } : undefined);
+      const t0 = performance.now(), r = await BeatML.analyzeBuffer(window.__cl, x, sr); row.mlMs = Math.round(performance.now() - t0);
+      row.mlBeat = fmeasure(r.beats, tr.beats); row.mlDown = fmeasure(r.downs, tr.downs);
+      if (opts.stream) { // même chose par petits morceaux (comme pendant l'écoute YouTube), analyses intermédiaires toutes les 15 s
+        const cl = window.__cl; await cl.reset(); const t1 = performance.now(); let nextQ = 15 * sr;
+        for (let i = 0; i < x.length; i += 4096) { await cl.append(0, x.subarray(i, i + 4096), sr); if (i >= nextQ) { await cl.analyze({}); nextQ += 15 * sr; } }
+        const s = (await cl.analyze({ final: true }))[0]; row.stMs = Math.round(performance.now() - t1);
+        row.stBeat = fmeasure(s.beats, tr.beats); row.stDown = fmeasure(s.downs, tr.downs);
+      }
+    }
+    res.push(row);
+  }
+  return res;
+};
+</script>

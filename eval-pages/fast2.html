@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf-8><title>fast2</title>
+<script src="../vendor/SignalsmithStretch.js"></script><script src="../beatml.js"></script>
+<script>
+function fmeasure(est, ref, tol = 0.07) {
+  if (!ref.length || !est.length) return 0; const used = new Set(); let hit = 0;
+  for (const r of ref) { let bj = -1, bd = tol; est.forEach((e, j) => { const d = Math.abs(e - r); if (!used.has(j) && d <= bd) { bd = d; bj = j; } }); if (bj >= 0) { used.add(bj); hit++; } }
+  const p = hit / est.length, rc = hit / ref.length; return p + rc ? 2 * p * rc / (p + rc) : 0;
+}
+async function decode(url) { const ab = await (await fetch(url)).arrayBuffer(); const oc = new OfflineAudioContext(1, 1, 44100); const b = await oc.decodeAudioData(ab); return { x: b.getChannelData(0), sr: b.sampleRate }; }
+async function stretch(x, sr, rate) {
+  const n = Math.ceil(x.length / rate) + sr, oc = new OfflineAudioContext(2, n, sr);
+  const node = await SignalsmithStretch(oc, { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+  node.connect(oc.destination);
+  await node.addBuffers([x, x]);
+  node.schedule({ active: true, input: 0, rate, output: 0 });
+  const b = await oc.startRendering(); return b.getChannelData(0);
+}
+window.runFast2 = async (names, rate) => {
+  const T = await (await fetch('truth.json')).json(), res = [];
+  const cl = BeatML.create(); await cl.load();
+  for (const name of names) {
+    const tr = T[name], { x, sr } = await decode('audio/' + tr.wav.split('/').pop());
+    const y = await stretch(x, sr, rate);
+    const ra = await BeatML.analyzeBuffer(cl, y, sr), rb = await BeatML.analyzeBuffer(cl, y, sr * rate);
+    const best = (r, scale) => { let b = { off: 0, beat: 0, down: 0 }; for (let off = -0.2; off <= 0.2; off += 0.005) { const bt = r.beats.map(t => t * scale + off), dn = r.downs.map(t => t * scale + off); const f = fmeasure(bt, tr.beats); if (f > b.beat) b = { off: +off.toFixed(3), beat: f, down: fmeasure(dn, tr.downs) }; } return b; };
+    res.push({ name, brut: best(ra, rate), octave: best(rb, 1) });
+  }
+  return res;
+};
+</script>

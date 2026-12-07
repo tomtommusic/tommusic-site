@@ -1,0 +1,20 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright'), fs = require('fs');
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: false, args: ['--autoplay-policy=no-user-gesture-required', '--auto-select-tab-capture-source-by-title=Tonality'] });
+  const c = await b.newContext({ viewport: { width: 1360, height: 900 } });
+  await c.route(/youtube\.com\/iframe_api/, r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync('fake_yt.js', 'utf8') }));
+  await c.route(/fonts\.googleapis|fonts\.gstatic|ytimg/, r => r.abort());
+  const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('http://localhost:8765/tonality/?demo');
+  await p.fill('#url', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); await p.click('.round'); await p.waitForTimeout(1500);
+  await p.click('#play'); await p.evaluate(() => document.querySelector('.foot').scrollIntoView()); await p.waitForTimeout(400);
+  await p.click('#q-up'); await p.click('#q-up');
+  console.log('avant activation :', await p.textContent('#q-k'), '| bouton Activer visible:', await p.isVisible('#q-act'));
+  await (await p.$('#qbar')).screenshot({ path: 'bar_off.png' });
+  const popP = c.waitForEvent('page'); await p.click('#q-act'); const pop = await popP; await pop.waitForLoadState();
+  await pop.click('#go'); await pop.waitForTimeout(2000); await p.bringToFront(); await p.waitForTimeout(500);
+  console.log('après activation :', await p.textContent('#q-k'), '| bouton Activer visible:', await p.isVisible('#q-act'), '| params moteur', JSON.stringify(await pop.evaluate(() => ENG.params)));
+  await (await p.$('#qbar')).screenshot({ path: 'bar_on.png' });
+  console.log('errors', errs);
+  await b.close();
+})();

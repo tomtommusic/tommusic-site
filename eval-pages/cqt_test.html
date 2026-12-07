@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><script>
+const W = new Worker('../chordml-worker.js?t=' + Date.now()); let seq = 0; const pend = new Map();
+W.onmessage = e => { const p = pend.get(e.data.id); if (!p || e.data.progress != null) return; pend.delete(e.data.id); e.data.ok ? p.res(e.data.result) : p.rej(e.data.error); };
+const call = (m, tr) => new Promise((res, rej) => { const id = ++seq; pend.set(id, { res, rej }); W.postMessage(Object.assign({ id, base: new URL('../', location.href).href }, m), tr || []); });
+window.tones = async refs => { const out = []; for (const { bin, peakMagnitude } of refs) {
+  const f = 32.70319566257483 * Math.pow(2, bin / 24), n = 22050 * 4, y = new Float32Array(n); for (let i = 0; i < n; i++) y[i] = 0.5 * Math.sin(2 * Math.PI * f * i / 22050);
+  const c = await call({ type: 'cqt', y }); let mx = 0, arg = -1; for (let t = 0; t < c.frames; t++) for (let b = 0; b < 144; b++) { const v = Math.exp(c.data[t * 144 + b]) - 1e-6; if (b === bin && v > mx) mx = v; }
+  out.push({ bin, ref: peakMagnitude, js: +mx.toFixed(4) }); } return out; };
+window.feat = async url => { const ab = await (await fetch(url)).arrayBuffer(); const y = new Float32Array(ab); const c = await call({ type: 'cqt', y }); return { frames: c.frames, data: Array.from(c.data) }; };
+</script>

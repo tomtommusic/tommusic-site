@@ -1,0 +1,21 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+  const p = await b.newPage({ viewport: { width: 1340, height: 1000 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.route(/fonts|youtube|ytimg/, r => r.abort());
+  await p.goto('http://localhost:8765/tonality/?demo');
+  await p.setInputFiles('#file', process.argv[2]);
+  await p.waitForFunction(() => window.CH && CH.has(), null, { timeout: 240000 }); await p.waitForTimeout(2000);
+  const row = () => p.evaluate(() => { PR._ruler(); return [...document.querySelectorAll('#bars .bar .chd')].slice(0, 12).map(c => c.textContent).join(' | ') + '  ⟨' + document.getElementById('bars-info').textContent + '⟩'; });
+  console.log('original     ', await row());
+  await p.evaluate(() => setST(2)); await p.waitForTimeout(300); console.log('+2 demi-tons ', await row());
+  await p.selectOption('#o-lang', 'fr'); await p.waitForTimeout(300); console.log('Do Ré Mi     ', await row());
+  await p.evaluate(() => { CAPO = 2; renderCapo(); PR.sync(); }); await p.waitForTimeout(300); console.log('capo 2       ', await row());
+  await p.evaluate(() => { CAPO = null; setST(0); }); await p.selectOption('#o-lang', 'en');
+  const saved = await p.evaluate(() => PR.save());
+  console.log('sauvegarde : ', saved.chords ? saved.chords.l.length + ' accords' : 'aucun', JSON.stringify(saved).length, 'octets');
+  await p.evaluate(s => { CH.reset(); PR.load(s); PR._ruler(); }, saved); await p.waitForTimeout(300);
+  console.log('rechargé     ', await row());
+  await p.click('#ch-on'); await p.waitForTimeout(300); console.log('masqué       ', await row(), await p.evaluate(() => document.getElementById('bars-card').className));
+  console.log(errs); await b.close();
+})();

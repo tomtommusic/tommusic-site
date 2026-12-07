@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><script src="../beatml.js"></script><script>
+async function decode(url) { const ab = await (await fetch(url)).arrayBuffer(); const oc = new OfflineAudioContext(1, 1, 44100); const b = await oc.decodeAudioData(ab); return { x: b.getChannelData(0), sr: b.sampleRate }; }
+window.dump = async names => { const T = await (await fetch('truth.json')).json(), out = {}; const cl = BeatML.create(); await cl.load();
+  for (const n of names) { const { x, sr } = await decode('audio/' + T[n].wav.split('/').pop()); const r = await BeatML.analyzeBuffer(cl, x, sr); out[n] = { beats: r.beats, downs: r.downs }; } cl.terminate(); return out; };
+</script>

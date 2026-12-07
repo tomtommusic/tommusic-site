@@ -1,0 +1,26 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright'), fs = require('fs');
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: false, args: ['--autoplay-policy=no-user-gesture-required', '--auto-select-tab-capture-source-by-title=Tonality'] });
+  const c = await b.newContext({ viewport: { width: 1360, height: 900 } });
+  await c.route(/youtube\.com\/iframe_api/, r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync('fake_yt.js', 'utf8') }));
+  await c.route(/fonts\.googleapis|fonts\.gstatic|ytimg/, r => r.abort());
+  const p = await c.newPage();
+  await p.goto('http://localhost:8765/tonality/?demo');
+  await p.fill('#url', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); await p.click('.round'); await p.waitForTimeout(1500);
+  await p.click('#play'); await p.waitForTimeout(500);
+  const popP = c.waitForEvent('page'); await p.click('#activate'); const pop = await popP; await pop.waitForLoadState();
+  await pop.click('#go'); await pop.waitForTimeout(2000);
+  await pop.evaluate(() => { const an = ctx.createAnalyser(); an.fftSize = 32768; eng.node.connect(an); window.__an = an; });
+  const peak = () => pop.evaluate(() => { const an = window.__an, d = new Float32Array(an.frequencyBinCount); an.getFloatFrequencyData(d); let k = 1; for (let i = 2; i < 2000; i++) if (d[i] > d[k]) k = i; return Math.round(k * ctx.sampleRate / an.fftSize); });
+  const res = []; await p.waitForTimeout(1500); res.push(['0', await peak()]);
+  await p.bringToFront(); await p.evaluate(() => document.querySelector('.foot').scrollIntoView()); await p.waitForTimeout(400);
+  console.log('barre visible:', await p.isVisible('#qbar'));
+  const seq = async (label) => { const v = []; const t0 = await pop.evaluate(() => ctx.currentTime); for (let i = 0; i < 8; i++) { await p.waitForTimeout(500); v.push(await peak()); } const t1 = await pop.evaluate(() => ctx.currentTime); res.push([label, v.join(' '), 'audio écoulé ' + (t1 - t0).toFixed(2) + ' s pour 4 s réelles']); };
+  for (let i = 0; i < 3; i++) await p.click('#q-up');
+  await seq('+3 barre');
+  for (let i = 0; i < 5; i++) await p.click('#q-down');
+  await seq('−2 barre');
+  await p.click('#q-zero'); await seq('0 barre');
+  console.log(res.map(r => r.join(' | ')).join('\n'), '\n(attendu 523, 392, 440)');
+  await b.close();
+})();

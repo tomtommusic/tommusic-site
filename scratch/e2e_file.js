@@ -1,0 +1,30 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
+  const p = await b.newPage({ viewport: { width: 1360, height: 1000 } });
+  const errs = []; p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); }); p.on('pageerror', e => errs.push('pageerror: ' + e.message));
+  await p.route(/fonts\.googleapis|fonts\.gstatic|ytimg|youtube/, r => r.abort());
+  await p.goto('http://localhost:8765/tonality/?demo');
+  await p.screenshot({ path: 'shot0.png', fullPage: true });
+  await p.setInputFiles('#file', 'Ma chanson test.wav');
+  await p.waitForFunction(() => window.__tonality.ANA, null, { timeout: 30000 });
+  await p.waitForTimeout(300);
+  console.log('analyse', JSON.stringify(await p.evaluate(() => window.__tonality.shownAnalysis())));
+  // jouer, transposer +2, écouter un peu
+  await p.click('#play'); await p.waitForTimeout(1500);
+  await p.click('#tp-up'); await p.click('#tp-up');
+  await p.waitForTimeout(1000);
+  console.log('time', await p.textContent('#time'), 'tp', await p.textContent('#tp-keys'));
+  await p.click('#set-a'); await p.waitForTimeout(1200); await p.click('#set-b');
+  await p.fill('#notes', 'Chanter une octave plus bas'); await p.click('#stamp');
+  await p.click('#capo button:nth-child(2)');
+  await p.screenshot({ path: 'shot1.png', fullPage: true });
+  await p.click('#save');
+  await p.waitForTimeout(300);
+  console.log('status', await p.textContent('#status'));
+  await p.click('#t-lib'); await p.waitForTimeout(300);
+  await p.screenshot({ path: 'shot2.png', fullPage: true });
+  console.log('lib', await p.textContent('#lib'));
+  console.log('moteur', await p.evaluate(() => window.__tonality.ENGINE)); console.log('errors', errs);
+  await b.close();
+})();
