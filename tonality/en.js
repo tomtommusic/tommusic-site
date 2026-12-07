@@ -180,7 +180,14 @@ t:{
 "Les points A et B se placent sur le temps le plus proche; les flèches ◀ ▶ avancent d'un temps.":"Points A and B snap to the nearest beat; the ◀ ▶ arrows move by one beat.",
 "Les points A et B se placent au début de la mesure la plus proche; les flèches ◀ ▶ avancent d'une mesure.":"Points A and B snap to the start of the nearest bar; the ◀ ▶ arrows move by one bar.",
 "Pour aimanter la boucle aux temps, il faut le tempo : fais jouer la chanson quelques secondes (ou tape le tempo).":"To snap the loop to the beats, Tonality needs the tempo: play the song for a few seconds (or tap the tempo)."
-},
+,
+"🎚️ Pistes séparées":"🎚️ Separated tracks","Pistes : ":"Tracks: ","Meta AI, licence MIT":"Meta AI, MIT license",
+"Sépare la chanson en 6 pistes (voix, guitare, piano, basse, batterie, autres) pour en couper ou en isoler. Le calcul se fait dans ton navigateur, rien n'est envoyé : la première fois, le modèle (64 Mo) se télécharge.":"Split the song into 6 tracks (vocals, guitar, piano, bass, drums, other) to mute or isolate them. Everything runs in your browser and nothing is uploaded: the first time, the model (64 MB) is downloaded.",
+"🎚️ Séparer les pistes":"🎚️ Separate the tracks","Écouter les pistes séparées":"Listen to the separated tracks","(décoche pour l'original)":"(uncheck for the original)","Tout remettre":"Reset all",
+"Solo":"Solo","✓ Solo":"✓ Solo","Muet":"Mute","✓ Muet":"✓ Mute","🎤 Voix":"🎤 Vocals","🎸 Guitare":"🎸 Guitar","🎹 Piano":"🎹 Piano","🎻 Basse":"🎻 Bass","🥁 Batterie":"🥁 Drums","🎶 Autres":"🎶 Other",
+"Volume de chaque piste":"Volume of each track","Préparation…":"Preparing…","Aucun temps régulier trouvé dans cette chanson":"No steady beat found in this song",
+"Le calcul n'a pas pu démarrer dans ce navigateur. Essaie Chrome ou Edge à jour.":"The computation could not start in this browser. Try an up-to-date Chrome or Edge.",
+"Les pistes n'ont pas pu être préparées pour l'écoute.":"The tracks could not be prepared for playback."},
 re:[
 [/^Mesure (\d+) · (\d+) temps$/,'Bar $1 · $2 beats'],[/^« (.+) » n'est pas un accord reconnu\.$/,'“$1” is not a recognized chord.'],
 [/^Accords : analyse… (\d+) %$/,'Chords: analyzing… $1%'],[/^🔒 Verrouillé · formes pour capo (\d+)$/,'🔒 Locked · shapes for capo $1'],[/^Provisoire · formes pour capo (\d+)$/,'Provisional · shapes for capo $1'],
@@ -225,6 +232,11 @@ re:[
 [/^(\d+) chansons? · (\d+) artistes?$/,function(m,a,b){return a+' song'+(a>1?'s':'')+' · '+b+' artist'+(b>1?'s':'')}],
 [/^enregistrée le (.+)$/,"saved on $1"],[/^Fichier : (.+)$/,"File: $1"],
 [/^([−+\-]?\d+) cents?$/,function(m,n){return n+' cent'+(Math.abs(+n.replace('−','-'))===1?'':'s')}],
-[/^Ouvrir (.+)$/,"Open $1"],[/^Supprimer (.+)$/,"Delete $1"]
+[/^Ouvrir (.+)$/,"Open $1"],[/^Supprimer (.+)$/,"Delete $1"],
+[/^Téléchargement du modèle… (\d+) %$/,"Downloading the model… $1 %"],
+[/^Séparation… (\d+) %(?: · encore (.+?))?(?: \((carte graphique|processeur)\))?$/,function(m,a,b,c){return 'Separating… '+a+' %'+(b?' · '+b.replace('min','min')+' left':'')+(c?(c==='processeur'?' (CPU)':' (graphics card)'):'');}],
+[/^Prêtes en (.+?) \((carte graphique|processeur)\)$/,function(m,a,c){return 'Ready in '+a+(c==='processeur'?' (CPU)':' (graphics card)');}],
+[/^La séparation n'a pas fonctionné : (.+)$/,"The separation failed: $1"],
+[/^(Solo|Muet|Volume) : (.+)$/,function(m,a,b){var n={'Voix':'Vocals','Guitare':'Guitar','Piano':'Piano','Basse':'Bass','Batterie':'Drums','Autres':'Other'};return ({'Solo':'Solo','Muet':'Mute','Volume':'Volume'})[a]+': '+(n[b]||b);}]
 ]};
 })();

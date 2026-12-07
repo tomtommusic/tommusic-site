@@ -77,7 +77,7 @@ async function newEngine(record) {
   ENGINE = eng.kind; syncEngine();
   return eng;
 }
-const params = () => ({ st: ST, ct: CT, natural: NATURAL });
+const params = () => ({ st: ST, ct: CT, natural: NATURAL, rc: (window.STM && STM.rc) ? STM.rc() : 0 });
 function applyRatio() {
   if (eng) eng.set(params());
   if (CAP && CAP.engine && POP && !POP.closed && POP.ENG) { try { POP.ENG.set(params()); } catch (e) { } }
@@ -103,7 +103,7 @@ function clearSource() {
   $('transport').hidden = true; $('practice').hidden = true;
   setStatus($('src-status'), '');
   TR = null; ANA = null; SAVED = null; DUR = 0; LIVE = false; OVR = []; CAPO = null; MAXT = -1; TABT = 0;
-  window.__lastMono = null; if (window.PR && PR.reset) PR.reset();
+  window.__lastMono = null; window.__lastStereo = null; if (window.PR && PR.reset) PR.reset(); if (window.STM) STM.reset();
 }
 function resetSong() {
   ST = 0; CT = 0; TEMPO = 1; A = null; B = null; LOOP = false;
@@ -173,6 +173,8 @@ async function analyzeFile(file) {
     ANA = tr.analyze();
     PR.setAnalysis(tt.analyze(), DUR);
     // temps et premiers temps par l'IA (dans un fil de calcul, en arrière-plan)
+    window.__lastStereo = { L, R, sr: buf.sampleRate };   // pour la séparation des pistes (44,1 kHz)
+    if (window.STM) STM.sync();
     { const mono = new Float32Array(L.length); for (let j = 0; j < L.length; j++) mono[j] = R ? (L[j] + R[j]) / 2 : L[j]; window.__lastMono = { mono, sr: buf.sampleRate, dur: DUR }; PR.mlFile(mono, buf.sampleRate, DUR); }
     if (ANA) ANA.heard = DUR;
     SAVED = null;

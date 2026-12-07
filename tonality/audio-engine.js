@@ -39,9 +39,13 @@
       setVolume(v) { out.gain.setTargetAtTime(v, ctx.currentTime, 0.02); },
       plug(src) { src.connect(node); if (tap) src.connect(tap); srcs.push(src); },
       set(p) { // p : {st, ct, natural}
-        const st = p.st || 0, ct = p.ct || 0;
-        if (kind === 'signalsmith') node.schedule({ active: true, semitones: st + ct / 100, formantCompensation: !!p.natural && (st !== 0 || ct !== 0), formantSemitones: 0, formantBaseHz: FORMANT_BASE_HZ });
-        else node.port.postMessage({ ratio: Math.pow(2, (st * 100 + ct) / 1200) });
+        // rc : correction de hauteur (demi-tons) quand la vitesse est faite par rééchantillonnage (pistes séparées);
+        // les formants suivent la même correction, pour que la voix garde son timbre
+        const st = p.st || 0, ct = p.ct || 0, rc = p.rc || 0, tr = st + ct / 100;
+        if (kind === 'signalsmith') {
+          const comp = (!!p.natural && tr !== 0) || Math.abs(rc) > 1e-3;
+          node.schedule({ active: true, semitones: tr + rc, formantCompensation: comp, formantSemitones: comp ? (p.natural ? 0 : tr) + rc : 0, formantBaseHz: FORMANT_BASE_HZ });
+        } else node.port.postMessage({ ratio: Math.pow(2, (tr + rc) / 12) });
       },
       dispose() {
         srcs.forEach(s => { try { s.disconnect(); } catch (e) { } });

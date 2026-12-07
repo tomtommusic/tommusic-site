@@ -390,6 +390,7 @@ PR.mediaNow = mediaNow;
 // Quand la vidéo ou le fichier joue plus lentement, l'étirement du temps de Chrome fait entendre la musique un peu plus tôt
 // que la position annoncée : compensation mesurée (0,5 → 47 ms, 0,75 → 31 ms, 0,9 → 17 ms, 1 → 0).
 function slowCorr(r) {
+  if (window.STM && STM.active()) return 0;   // pistes séparées : pas d'étirement de Chrome
   const pts = [[0.5, 0.047], [0.75, 0.031], [0.9, 0.017], [1, 0]];
   if (r >= 1) return 0; if (r <= 0.5) return 0.047;
   for (let i = 1; i < pts.length; i++) if (r <= pts[i][0]) { const [r0, c0] = pts[i - 1], [r1, c1] = pts[i]; return c0 + (c1 - c0) * (r - r0) / (r1 - r0); }
@@ -778,7 +779,7 @@ PR.sync = () => {
       : Math.abs((TEMPO || 1) - 1) > 0.02 ? 'L\'analyse du tempo écoute seulement à vitesse 100 %.'
       : g ? 'Tempo provisoire : il se fixe tout seul dès qu\'il est sûr.' : 'Analyse du tempo pendant l\'écoute : les temps apparaissent après une douzaine de secondes.';
   } else if (mode === 'lock') {
-    $('m-done-t').textContent = `Tempo analysé et verrouillé · ${Math.round(60 / g.period)} BPM · ${g.meter} temps`;
+    $('m-done-t').textContent = g ? `Tempo analysé et verrouillé · ${Math.round(60 / g.period)} BPM · ${g.meter} temps` : 'Aucun temps régulier trouvé dans cette chanson';
     note = (MULT !== 1 || METER || ADJ ? 'Avec tes corrections. ' : '') + (OPENED ? '' : 'Enregistre la chanson dans ta librairie (Fiche de la chanson) pour garder cette analyse.');
   } else if (mode === 'tap') { $('m-done-t').textContent = `Tempo tapé · ${g ? Math.round(60 / g.period) : '—'} BPM`; note = ''; }
   else if (mode === 'dsp') note = g ? 'Tempo détecté (méthode simple).' : 'Le tempo apparaît après quelques secondes d\'écoute. Tu peux aussi le taper.';

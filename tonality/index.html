@@ -493,6 +493,19 @@ details.adv{border-radius:16px;background:#fbfefc}
 #activate.nudge{animation:nudge .5s ease 3}
 @keyframes nudge{0%,100%{transform:none}30%{transform:scale(1.06);box-shadow:0 0 0 6px rgba(16,185,129,.35)}}
 @media (prefers-reduced-motion:reduce){#activate.nudge{animation:none;outline:3px solid currentColor;outline-offset:3px}}
+/* pistes séparées */
+.stems-pre{display:grid;gap:10px}
+.stems-pre .note{margin:0}
+.stems-rows{display:grid;gap:6px}
+.strow{display:grid;grid-template-columns:120px auto auto minmax(80px,1fr) 46px;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.strow .nm{font-weight:800;white-space:nowrap}
+.strow .btn.small{min-width:56px;padding:5px 9px}
+.strow .btn[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #fff}
+.strow.off .nm{text-decoration:line-through;opacity:.6}
+.strow.off input[type=range]{opacity:.45}
+.strow .v{font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
+.stems-tb{justify-content:space-between;flex-wrap:wrap}
+@media (max-width:560px){ .strow{grid-template-columns:1fr auto auto;} .strow input[type=range]{grid-column:1/3} }
 </style>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tommusic.ca/tonality/">
@@ -811,6 +824,21 @@ details.adv{border-radius:16px;background:#fbfefc}
       </div>
           </div>
         </div>
+        <div class="card" id="stems-card" hidden>
+          <div class="cardhead"><p class="label">🎚️ Pistes séparées</p><span class="note" id="stems-info"></span></div>
+          <div id="stems-pre" class="stems-pre">
+            <p class="note" id="stems-intro">Sépare la chanson en 6 pistes (voix, guitare, piano, basse, batterie, autres) pour en couper ou en isoler. Le calcul se fait dans ton navigateur, rien n'est envoyé : la première fois, le modèle (64 Mo) se télécharge.</p>
+            <div class="toolbar"><button class="btn primary" type="button" id="stems-go">🎚️ Séparer les pistes</button></div>
+            <div class="prog" id="stems-prog" hidden><div class="pbar"><i id="stems-prog-i"></i></div><span class="pt" id="stems-prog-t"></span><button class="btn small" type="button" id="stems-cancel">Arrêter</button></div>
+          </div>
+          <div id="stems-mix" class="stems-mix" hidden>
+            <div class="stems-rows" id="stems-rows" role="group" aria-label="Volume de chaque piste"></div>
+            <div class="toolbar stems-tb">
+              <label class="chk"><input type="checkbox" id="stems-on" checked> Écouter les pistes séparées <span class="note">(décoche pour l'original)</span></label>
+              <button class="btn small" type="button" id="stems-reset">Tout remettre</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- ===== Le reste ===== -->
@@ -885,12 +913,12 @@ details.adv{border-radius:16px;background:#fbfefc}
     </aside>
     <footer class="foot">
       <nav aria-label="Autres pages"><a href="../">TOM · accueil</a><a href="../apps/">Apps</a><a href="../ez-lyrics/">EZ Lyrics</a><a href="../chart-it/">Chart It</a><a href="../musidev/">MusiDev</a><a href="../confidentialite.html">Confidentialité</a></nav>
-      <span>Transposition : <a href="https://signalsmith-audio.co.uk/code/stretch/">Signalsmith Stretch</a> (<a href="vendor/SignalsmithStretch-LICENSE.txt">licence MIT</a>) · Temps : <a href="https://github.com/CPJKU/beat_this">Beat This!</a> (<a href="vendor/beatthis/LICENSE-beat-this.txt">JKU Linz, licence MIT</a>, modèle final0) · Accords : <a href="https://github.com/ptnghia-j/ChordMini">ChordMini</a> (<a href="vendor/chordmini/LICENSE.txt">licence MIT</a>) · © 2026 <a href="../">Tom Tom Music</a></span>
+      <span>Transposition : <a href="https://signalsmith-audio.co.uk/code/stretch/">Signalsmith Stretch</a> (<a href="vendor/SignalsmithStretch-LICENSE.txt">licence MIT</a>) · Temps : <a href="https://github.com/CPJKU/beat_this">Beat This!</a> (<a href="vendor/beatthis/LICENSE-beat-this.txt">JKU Linz, licence MIT</a>, modèle final0) · Accords : <a href="https://github.com/ptnghia-j/ChordMini">ChordMini</a> (<a href="vendor/chordmini/LICENSE.txt">licence MIT</a>) · Pistes : <a href="https://github.com/facebookresearch/demucs">Demucs</a> (<a href="vendor/demucs/LICENSE.txt">Meta AI, licence MIT</a>) · © 2026 <a href="../">Tom Tom Music</a></span>
     </footer>
   </main>
 </div>
 
-<script src="en.js?v=17"></script>
+<script src="en.js?v=18"></script>
 <script src="../i18n.js?v=1"></script>
 <script src="vendor/SignalsmithStretch.js?v=1.3.2"></script>
 
@@ -904,13 +932,14 @@ details.adv{border-radius:16px;background:#fbfefc}
   <button class="q0" type="button" id="q-zero" title="Revenir à la tonalité originale">0</button>
   <button class="qa" type="button" id="q-act" hidden>Activer le son</button>
 </div>
-<script src="audio-engine.js?v=5"></script>
+<script src="audio-engine.js?v=6"></script>
 <script src="keys.js?v=2"></script>
 <script src="tempo.js?v=1"></script>
 <script src="beatml.js?v=2"></script>
-<script src="app.js?v=14"></script>
-<script src="practice.js?v=18"></script>
+<script src="app.js?v=15"></script>
+<script src="practice.js?v=19"></script>
 <script src="chart-engine.js?v=2"></script>
 <script src="chords.js?v=4"></script>
+<script src="stems.js?v=3"></script>
 </body>
 </html>
