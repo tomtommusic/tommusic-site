@@ -48,9 +48,10 @@ function tick(){const ahead=ctx.currentTime+0.15;
   beat=nowBeat();if(loop&&beat<loopA)beat+=loopB-loopA;ui();if(!loop&&beat>=END+1){stop();beat=0;idx=0;lastBar=-1;ui()}}
 function seek(b){beat=Math.max(0,Math.min(END-0.01,b));idx=findIdx(beat);if(playing){t0=ctx.currentTime+0.05;b0=beat}lastBar=-1;ui()}
 const ICP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',ICS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
-async function start(){initA();ctx.resume();if(!SMP){$('gt-play').innerHTML=ICS+'Chargement…';$('gt-play').disabled=true;await loadPiano();$('gt-play').disabled=false}if(loop&&(beat<loopA||beat>=loopB))beat=loopA;t0=ctx.currentTime+0.08;b0=beat;idx=findIdx(beat);playing=true;timer=setInterval(tick,25);$('gt-play').innerHTML=ICS+'Pause'}
+async function start(){if(window.GV_stop)window.GV_stop();initA();ctx.resume();if(!SMP){$('gt-play').innerHTML=ICS+'Chargement…';$('gt-play').disabled=true;await loadPiano();$('gt-play').disabled=false}if(loop&&(beat<loopA||beat>=loopB))beat=loopA;t0=ctx.currentTime+0.08;b0=beat;idx=findIdx(beat);playing=true;timer=setInterval(tick,25);$('gt-play').innerHTML=ICS+'Pause'}
 function stop(){if(playing&&ctx)beat=nowBeat();playing=false;clearInterval(timer);$('gt-play').innerHTML=ICP+'Jouer'}
 window.GT_stop=()=>{if(playing)stop()};
+window.GT_ctx=()=>{initA();return ctx};window.GT_master=()=>master;
 const grid=$('gt-bars');
 B.forEach((b,i)=>{const el=document.createElement('button');el.type='button';el.className='gtbar';el.dataset.i=i;el.innerHTML='<span class="n">'+(i+1)+'</span><span class="c"></span>';el.title=b[0]+' · mesure '+(i+1);el.onclick=()=>{if(loopPick!==null){setLoop(loopPick,i);return}seek(i*4)};grid.appendChild(el)});
 const cells=[...grid.children];

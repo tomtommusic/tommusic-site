@@ -527,6 +527,8 @@ details.adv{border-radius:16px;background:#fbfefc}
 .gtbar[aria-current]{border:3px solid var(--ink);box-shadow:inset 0 -4px 0 var(--ink)}
 .gtbar:hover{border-color:var(--ink)}
 .tab{white-space:nowrap}
+.gv-row{display:grid;grid-template-columns:70px auto auto minmax(0,1fr);align-items:center;gap:8px}
+.gv-row input{accent-color:var(--accent);width:100%}.gv-miss{grid-column:2/-1;color:var(--muted);font-size:13px}
 @media (max-width:720px){.gt-bars{grid-template-columns:repeat(4,minmax(0,1fr))}.gt-ch{font-size:40px}}
 @media (max-width:480px){.brand .word{display:none}.brand,.brand .bico{flex:none}.side nav .tab{padding:8px 8px;gap:5px}}
 </style>
@@ -960,6 +962,24 @@ details.adv{border-radius:16px;background:#fbfefc}
       <div class="card" style="margin-top:16px">
         <p class="label">Mesures</p>
         <div class="gt-bars" id="gt-bars"></div>
+      <div class="card" style="margin-top:16px">
+        <div class="cardhead"><p class="label">Voix du chœur (SATB)</p><button class="lnk" type="button" id="gv-forget">Retirer les fichiers</button></div>
+        <div id="gv-empty">
+          <p style="margin:0">Choisis les pistes Soprano, Alto, Ténor et Basse (MP3) sur ton appareil. Elles restent dans ce navigateur seulement : rien n'est envoyé sur le site.</p>
+        </div>
+        <div class="toolbar"><button class="btn" type="button" id="gv-pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Choisir les fichiers</button>
+          <input type="file" id="gv-file" accept="audio/*,.mp3" multiple hidden></div>
+        <p class="status" id="gv-status" role="status"></p>
+        <div id="gv-mix" hidden>
+          <div class="toolbar" style="margin-bottom:10px">
+            <button class="btn primary" type="button" id="gv-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Jouer les voix</button>
+            <button class="btn" type="button" id="gv-back">− 5 s</button>
+            <b id="gv-t" style="font-variant-numeric:tabular-nums">0:00 / 0:00</b>
+          </div>
+          <div class="gt-prog" id="gv-prog" role="presentation" style="margin-bottom:12px"><div id="gv-pf"></div></div>
+          <div id="gv-rows" style="display:grid;gap:8px"></div>
+          <p class="note" style="margin:10px 0 0;font-size:13px;color:var(--muted)">Pistes de répétition de Michael Kravchuk (michaelkravchuk.com). « Solo » pour n'entendre qu'une voix, « Muet » pour la retirer et la chanter soi-même.</p>
+        </div>
       </div>
     </section>
 
@@ -1007,11 +1027,12 @@ details.adv{border-radius:16px;background:#fbfefc}
 <script src="keys.js?v=2"></script>
 <script src="tempo.js?v=1"></script>
 <script src="beatml.js?v=2"></script>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 <script src="practice.js?v=19"></script>
 <script src="chart-engine.js?v=2"></script>
 <script src="chords.js?v=4"></script>
 <script src="stems.js?v=3"></script>
-<script src="go-tell-it.js?v=4"></script>
+<script src="go-tell-it.js?v=5"></script>
+<script src="go-tell-it-voix.js?v=1"></script>
 </body>
 </html>
