@@ -816,17 +816,19 @@ function renderLib() {
 
 /* ================= Navigation ================= */
 function go(view, push = true) {
-  const lib = view === 'librairie';
-  $('v-ec').hidden = lib; $('v-lib').hidden = !lib;
-  $('t-ec').removeAttribute('aria-current'); $('t-lib').removeAttribute('aria-current');
-  (lib ? $('t-lib') : $('t-ec')).setAttribute('aria-current', 'page');
+  const lib = view === 'librairie', gt = view === 'go-tell-it', ec = !lib && !gt;
+  $('v-ec').hidden = !ec; $('v-lib').hidden = !lib; if ($('v-gt')) $('v-gt').hidden = !gt;
+  ['t-ec', 't-lib', 't-gt'].forEach(id => $(id) && $(id).removeAttribute('aria-current'));
+  $(lib ? 't-lib' : gt ? 't-gt' : 't-ec').setAttribute('aria-current', 'page');
   if (lib) renderLib();
+  if (!gt && window.GT_stop) window.GT_stop();
   updateBarVisibility();
   if (push && location.hash !== '#' + view) try { history.replaceState(null, '', '#' + view); } catch (e) { location.hash = view; }
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => go(t.dataset.view)));
-window.addEventListener('hashchange', () => go(location.hash === '#librairie' ? 'librairie' : 'ecouter', false));
+const viewFromHash = () => ({ '#librairie': 'librairie', '#go-tell-it': 'go-tell-it' })[location.hash] || 'ecouter';
+window.addEventListener('hashchange', () => go(viewFromHash(), false));
 
 /* ================= Branchements ================= */
 const confirmLeave = () => !DIRTY || confirm('Tes notes ou tes réglages pour cette chanson ne sont pas enregistrés. Continuer quand même?');
@@ -934,7 +936,7 @@ window.addEventListener('beforeunload', e => { if (DIRTY || CAP) { e.preventDefa
 if (!canCapture) $('other-tab').hidden = true;
 syncEngine();
 renderAll();
-go(location.hash === '#librairie' ? 'librairie' : 'ecouter', false);
+go(viewFromHash(), false);
 store.init();
 // Pour les tests
 if (/[?&]demo\b/.test(location.search)) window.__tonality = { get ENGINE() { return ENGINE; }, get eng() { return eng; }, get ctx() { return ctx; }, get ANA() { return ANA; }, set ANA(v) { ANA = v; }, loadFile, renderAll, shownAnalysis, store, setST, get ST() { return ST; } };

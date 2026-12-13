@@ -506,6 +506,29 @@ details.adv{border-radius:16px;background:#fbfefc}
 .strow .v{font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
 .stems-tb{justify-content:space-between;flex-wrap:wrap}
 @media (max-width:560px){ .strow{grid-template-columns:1fr auto auto;} .strow input[type=range]{grid-column:1/3} }
+/* Go Tell It (outil temporaire) */
+.gt-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:18px}
+@media (max-width:900px){.gt-grid{grid-template-columns:1fr}}
+.gt-now{background:var(--panel-2);border:1px solid var(--line-hi);border-radius:14px;padding:14px 16px}
+.gt-top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--muted)}
+.gt-ch{font-size:48px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:4px}
+.gt-ly{font-family:var(--read);font-size:19px;min-height:1.5em}
+.gt-nx{font-size:14px;color:var(--muted);min-height:1.4em}
+.gt-prog{height:12px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line-hi);cursor:pointer;overflow:hidden}
+.gt-prog div{height:100%;width:0;background:var(--accent-hi)}
+.gt-row{display:grid;grid-template-columns:90px minmax(0,1fr) auto;align-items:center;gap:10px;font-size:14px}
+.gt-row label{color:var(--muted);font-weight:600}.gt-row input{accent-color:var(--accent)}
+.gt-row b{font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.gt-bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.gtbar{font:inherit;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:4px 6px;border:1px solid var(--line-hi);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer;min-height:44px}
+.gtbar .n{font-size:10.5px;font-weight:800;color:var(--muted)}.gtbar .c{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gtbar.inloop{background:#d5efe3;border-color:var(--accent-hi);border-style:dashed}
+.gtbar.pick{border:3px dashed var(--accent-hi)}
+.gtbar[aria-current]{border:3px solid var(--ink);box-shadow:inset 0 -4px 0 var(--ink)}
+.gtbar:hover{border-color:var(--ink)}
+.tab{white-space:nowrap}
+@media (max-width:720px){.gt-bars{grid-template-columns:repeat(4,minmax(0,1fr))}.gt-ch{font-size:40px}}
+@media (max-width:480px){.brand .word{display:none}.brand,.brand .bico{flex:none}.side nav .tab{padding:8px 8px;gap:5px}}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tommusic.ca/tonality/">
@@ -541,6 +564,9 @@ details.adv{border-radius:16px;background:#fbfefc}
       <button class="tab" id="t-lib" data-view="librairie" aria-label="Librairie">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>
         <span class="t">Librairie</span><span class="count" id="lib-count">0</span></button>
+      <button class="tab" id="t-gt" data-view="go-tell-it" aria-label="Go Tell It on the Mountain">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+        <span class="t">Go Tell It</span></button>
     </nav>
     <svg class="side-wave" viewBox="0 0 180 170" aria-hidden="true" focusable="false"><defs><linearGradient id="sw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14a383" stop-opacity=".75"/><stop offset="1" stop-color="#14a383" stop-opacity=".1"/></linearGradient></defs>
       <g fill="url(#sw)"><rect x="6" y="70" width="9" height="60" rx="4.5"/><rect x="24" y="50" width="9" height="90" rx="4.5"/><rect x="42" y="30" width="9" height="120" rx="4.5"/><rect x="60" y="56" width="9" height="78" rx="4.5"/><rect x="78" y="8" width="9" height="160" rx="4.5"/><rect x="96" y="40" width="9" height="110" rx="4.5"/><rect x="114" y="62" width="9" height="70" rx="4.5"/><rect x="132" y="78" width="9" height="44" rx="4.5"/><rect x="150" y="70" width="9" height="56" rx="4.5"/></g></svg>
@@ -892,6 +918,48 @@ details.adv{border-radius:16px;background:#fbfefc}
       <p class="note" id="lib-where"></p>
     </section>
 
+    <!-- ================= GO TELL IT (outil temporaire) ================= -->
+    <section class="view" id="v-gt" aria-labelledby="h-gt" hidden>
+      <div class="head">
+        <div>
+          <h1 id="h-gt">Go Tell It on the Mountain</h1>
+          <p class="lib-meta">Accompagnement piano · Fa majeur · 4/4 · intro, 3 couplets, refrain final</p>
+        </div>
+        <a class="btn small" href="go-tell-it/partition.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Partition PDF</a>
+      </div>
+      <div class="gt-grid">
+        <div class="card">
+          <div class="gt-now">
+            <div class="gt-top"><span id="gt-sec">Intro</span><span id="gt-bar">Mesure 1 / 60</span></div>
+            <div class="gt-ch" id="gt-ch" aria-live="off">F</div>
+            <div class="gt-ly" id="gt-ly">&nbsp;</div>
+            <div class="gt-nx" id="gt-nx"></div>
+          </div>
+          <div class="gt-prog" id="gt-prog" role="presentation"><div id="gt-pf"></div></div>
+          <div class="toolbar">
+            <button class="btn primary big" type="button" id="gt-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Jouer</button>
+            <button class="btn" type="button" id="gt-rst" aria-label="Recommencer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-9 6 9 6z"/></svg>Début</button>
+            <button class="btn" type="button" id="gt-loop" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 12V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 12v3a3 3 0 0 1-3 3H3"/></svg>Boucle</button>
+          </div>
+          <p class="status" id="gt-loop-t" role="status"></p>
+        </div>
+        <div class="card">
+          <p class="label">Réglages</p>
+          <div class="gt-row"><label for="gt-tp">Tempo</label><input type="range" id="gt-tp" min="60" max="150" step="1" value="104"><b id="gt-tpo">104</b></div>
+          <div class="gt-row"><label for="gt-tr">Transposer</label><input type="range" id="gt-tr" min="-6" max="6" step="1" value="0"><b id="gt-tro">0</b></div>
+          <div class="opts">
+            <label><input type="checkbox" id="gt-cp" checked> Piano</label>
+            <label><input type="checkbox" id="gt-cm" checked> Mélodie (guide pour les chanteurs)</label>
+          </div>
+          <p class="note" style="margin:0;font-size:13px;color:var(--muted)">Barre d'espace : jouer / pause. Touche une mesure pour y aller. Pour boucler : « Boucle », puis touche la dernière mesure.</p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <p class="label">Mesures</p>
+        <div class="gt-bars" id="gt-bars"></div>
+      </div>
+    </section>
+
     <section class="seo" aria-labelledby="seo-h">
       <h2 id="seo-h">À quoi sert Tonality ?</h2>
       <p>Tonality change la tonalité d'une chanson pendant que tu l'écoutes : tu montes ou descends de quelques demi-tons sans changer le tempo, pour l'adapter à ta voix ou à ton instrument. L'app t'indique aussi la tonalité de départ et les modulations. Pour pratiquer, tu as une boucle A-B, le réglage du tempo et un accordage fin quand un enregistrement n'est pas à La 440.</p>
@@ -936,10 +1004,11 @@ details.adv{border-radius:16px;background:#fbfefc}
 <script src="keys.js?v=2"></script>
 <script src="tempo.js?v=1"></script>
 <script src="beatml.js?v=2"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 <script src="practice.js?v=19"></script>
 <script src="chart-engine.js?v=2"></script>
 <script src="chords.js?v=4"></script>
 <script src="stems.js?v=3"></script>
+<script src="go-tell-it.js?v=1"></script>
 </body>
 </html>
