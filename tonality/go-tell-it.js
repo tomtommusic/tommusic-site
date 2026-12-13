@@ -6,8 +6,8 @@ const SYL=[[16,"Go,",0],[18.0,"tell",0],[18.5,"it",0],[19.0,"on",0],[19.5,"the",
 const B=[["Intro","F",""],["Intro","F · Dm",""],["Intro","G7",""],["Intro","C · C7",""],["Refrain","F","Go, tell it on the"],["Refrain","F","mountain,"],["Refrain","C7","Over the hills and"],["Refrain","F","ev'rywhere;"],["Refrain","F","Go, tell it on the"],["Refrain","F · Dm","mountain that"],["Refrain","C7","Jesus Christ is"],["Refrain","F","born. While"],["Couplet 1","F","shepherds kept their"],["Couplet 1","F","watching O'er"],["Couplet 1","C7","silent flocks by"],["Couplet 1","F","night, Be-"],["Couplet 1","F","hold, throughout the"],["Couplet 1","F","heavens There"],["Couplet 1","G7","shone a holy"],["Couplet 1","C · C7","light."],["Refrain","F","Go, tell it on the"],["Refrain","F","mountain,"],["Refrain","C7","Over the hills and"],["Refrain","F","ev'rywhere;"],["Refrain","F","Go, tell it on the"],["Refrain","F · Dm","mountain that"],["Refrain","C7","Jesus Christ is"],["Refrain","F","born. The"],["Couplet 2","F","shepherds feared and"],["Couplet 2","F","trembled When"],["Couplet 2","C7","lo! Above the"],["Couplet 2","F","earth, Rang-"],["Couplet 2","F","out the angel"],["Couplet 2","F","chorus That"],["Couplet 2","G7","hailed our Savior's"],["Couplet 2","C · C7","birth:"],["Refrain","F","Go, tell it on the"],["Refrain","F","mountain,"],["Refrain","C7","Over the hills and"],["Refrain","F","ev'rywhere;"],["Refrain","F","Go, tell it on the"],["Refrain","F · Dm","mountain that"],["Refrain","C7","Jesus Christ is"],["Refrain","F","born. Down"],["Couplet 3","F","in a lowly"],["Couplet 3","F","manger Our"],["Couplet 3","C7","humble Christ was"],["Couplet 3","F","born, And"],["Couplet 3","F","God sent us sal-"],["Couplet 3","F","vation, That"],["Couplet 3","G7","blessed Christmas"],["Couplet 3","C · C7","morn:"],["Refrain final","F","Go, tell it on the"],["Refrain final","F","mountain,"],["Refrain final","C7","Over the hills and"],["Refrain final","F","ev'rywhere;"],["Refrain final","F","Go, tell it on the"],["Refrain final","F · Dm","mountain that"],["Refrain final","C7","Jesus Christ is"],["Refrain final","F","born."]];
 const $=id=>document.getElementById(id);
 if(!$('gt-play'))return;
-let SWR=0.65,SHUF=true,VOX=null,VSND='choeur';
-const INST={choeur:{notes:[34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66, 68, 70, 72, 74, 76, 78, 80, 82, 84, 86],cents:{"34":-33,"36":-33,"38":-33,"40":-15,"42":-15,"44":-6,"46":-21,"48":-14,"50":-21,"52":-10,"54":-19,"56":-17,"58":-9,"60":-3,"62":-7,"64":-7,"66":-11,"68":-7,"70":1,"72":4,"74":-11,"76":-7,"78":-11,"80":-17,"82":-15,"84":-15,"86":-15},buf:null,load:null},cordes:{notes:[38, 40, 42, 44, 47, 49, 52, 55, 57, 59, 62, 64, 66, 69, 71, 74, 76, 79, 83],buf:null,load:null}};
+let SWR=0.65,SHUF=true,VOX=null,VSND='ah';
+const INST={'ah-male':{notes:[36, 39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69],dir:'pad/ah-male',pad:1,buf:null,load:null},'ah-female':{notes:[53, 56, 59, 62, 65, 68, 71, 74, 77, 80, 83, 86],dir:'pad/ah-female',pad:1,buf:null,load:null},'ou-male':{notes:[36, 39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69],dir:'pad/ou-male',pad:1,buf:null,load:null},'ou-female':{notes:[53, 56, 59, 62, 65, 68, 71, 74, 77, 80, 83, 86],dir:'pad/ou-female',pad:1,buf:null,load:null},choeur:{notes:[34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66, 68, 70, 72, 74, 76, 78, 80, 82, 84, 86],cents:{"34":-33,"36":-33,"38":-33,"40":-15,"42":-15,"44":-6,"46":-21,"48":-14,"50":-21,"52":-10,"54":-19,"56":-17,"58":-9,"60":-3,"62":-7,"64":-7,"66":-11,"68":-7,"70":1,"72":4,"74":-11,"76":-7,"78":-11,"80":-17,"82":-15,"84":-15,"86":-15},buf:null,load:null},cordes:{notes:[38, 40, 42, 44, 47, 49, 52, 55, 57, 59, 62, 64, 66, 69, 71, 74, 76, 79, 83],buf:null,load:null}};
 const VK=['S','A','T','B'],ROWS=[['P','Piano'],['M','Mélodie (piano)'],['S','Soprano'],['A','Alto'],['T','Ténor'],['B','Basse']];
 const MIX={P:{},M:{},S:{},A:{},T:{},B:{}};let BUS={};
 try{const j=JSON.parse(localStorage.getItem('gt-satb')||'null');if(j&&j.parts)VOX=j.parts}catch(e){}
@@ -32,7 +32,10 @@ function initA(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioC
   const mk=ctx.createGain();mk.gain.value=2.0;
   const lim=ctx.createDynamicsCompressor();lim.threshold.value=-2.5;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=0.001;lim.release.value=0.08;
   master.connect(comp);comp.connect(mk);mk.connect(lim);lim.connect(ctx.destination);
-  ROWS.forEach(([k])=>{const g=ctx.createGain();g.gain.value=gainFor(k);g.connect(master);BUS[k]=g})}
+  const rv=ctx.createConvolver(),len=Math.floor(ctx.sampleRate*2.4),ir=ctx.createBuffer(2,len,ctx.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
+  rv.buffer=ir;const rvg=ctx.createGain();rvg.gain.value=0.28;rv.connect(rvg);rvg.connect(master);
+  ROWS.forEach(([k])=>{const g=ctx.createGain();g.gain.value=gainFor(k);g.connect(master);if(VK.includes(k))g.connect(rv);BUS[k]=g})}
 function gainFor(k){const solo=ROWS.some(([r])=>MIX[r].solo);if(MIX[k].mute||(solo&&!MIX[k].solo))return 0;return MIX[k].vol==null?1:MIX[k].vol}
 function applyMix(){if(!ctx)return;ROWS.forEach(([k])=>BUS[k].gain.setTargetAtTime(gainFor(k),ctx.currentTime,0.02))}
 function loadPiano(){if(smpLoad)return smpLoad;
@@ -57,14 +60,17 @@ function vox(t,d,m,dest,lvl,k){const f=hz(m),end=t+Math.max(d*spb()*0.97,0.1),g=
   const dry=ctx.createGain();dry.gain.value=dryL;lp.connect(f1);lp.connect(f2);lp.connect(dry);f1.connect(mix);f2.connect(mix);dry.connect(mix);mix.gain.value=1.3;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lvl,t+0.04);g.gain.setValueAtTime(lvl,Math.max(t+0.05,end-0.06));g.gain.linearRampToValueAtTime(0,end+0.04);
   mix.connect(g);g.connect(dest);vb.start(t);vb.stop(end+0.2)}
-function loadInst(n){const I=INST[n];if(!I)return Promise.resolve();if(I.load)return I.load;initA();
-  I.load=Promise.all(I.notes.map(m=>fetch('go-tell-it/'+n+'/'+m+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((ok,ko)=>ctx.decodeAudioData(ab,ok,ko))).then(b=>[m,b])))
+function instKeys(n){return INST[n]?[n]:(INST[n+'-male']?[n+'-male',n+'-female']:[])}
+function instReady(n){const k=instKeys(n);return k.length&&k.every(x=>INST[x].buf)}
+function loadInst(n){if(!INST[n]){const k=instKeys(n);return Promise.all(k.map(loadInst1))}return loadInst1(n)}
+function loadInst1(n){const I=INST[n];if(!I)return Promise.resolve();if(I.load)return I.load;initA();
+  I.load=Promise.all(I.notes.map(m=>fetch('go-tell-it/'+(I.dir||n)+'/'+m+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((ok,ko)=>ctx.decodeAudioData(ab,ok,ko))).then(b=>[m,b])))
     .then(l=>{I.buf={};l.forEach(([m,b])=>I.buf[m]=b)}).catch(()=>{I.buf=null});return I.load}
 function inst(t,d,m,dest,lvl,I){const tg=m+tr,m0=I.notes.reduce((p,c)=>Math.abs(c-tg)<Math.abs(p-tg)?c:p);
   const src=ctx.createBufferSource();src.buffer=I.buf[m0];src.playbackRate.value=Math.pow(2,(tg-m0-((I.cents&&I.cents[m0])||0)/100)/12);
-  const g=ctx.createGain(),end=t+Math.max(d*spb()*0.96,0.1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lvl,t+0.025);g.gain.setValueAtTime(lvl,end);g.gain.setTargetAtTime(0,end,0.06);
+  const g=ctx.createGain(),end=t+Math.max(d*spb()*0.96,0.1);const at=I.pad?0.07:0.025,rl=I.pad?0.09:0.06;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lvl,t+at);g.gain.setValueAtTime(lvl,end);g.gain.setTargetAtTime(0,end,rl);
   src.connect(g);g.connect(dest);src.start(t);src.stop(end+0.5)}
-function voice(t,d,m,k){const I=INST[VSND];if(VSND==='piano')pno(t,d,m,0.75,1,BUS[k]);else if(I&&I.buf)inst(t,d,m,BUS[k],VSND==='choeur'?0.75:0.6,I);else vox(t,d,m,BUS[k],k==='B'?0.5:0.4,k)}
+function voice(t,d,m,k){const I=INST[VSND]||INST[VSND+'-'+(k==='S'||k==='A'?'female':'male')];if(VSND==='piano')pno(t,d,m,0.75,1,BUS[k]);else if(I&&I.buf)inst(t,d,m,BUS[k],I.pad?0.7:VSND==='choeur'?0.75:0.6,I);else vox(t,d,m,BUS[k],k==='B'?0.5:0.4,k)}
 const b2t=b=>t0+(b-b0)*spb(),nowBeat=()=>b0+(ctx.currentTime-t0)/spb();
 function findIdx(b){const i=EV.findIndex(e=>e[0]>=b-0.001);return i<0?EV.length:i}
 function tick(){const ahead=ctx.currentTime+0.15;
@@ -75,7 +81,7 @@ function tick(){const ahead=ctx.currentTime+0.15;
   beat=nowBeat();if(loop&&beat<loopA)beat+=loopB-loopA;ui();if(!loop&&beat>=END+1){stop();beat=0;idx=0;lastBar=-1;ui()}}
 function seek(b){beat=Math.max(0,Math.min(END-0.01,b));idx=findIdx(beat);if(playing){t0=ctx.currentTime+0.05;b0=beat}lastBar=-1;ui()}
 const ICP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',ICS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
-async function start(){initA();ctx.resume();if(SMP&&VOX&&INST[VSND]&&!INST[VSND].buf){$('gt-play').disabled=true;await loadInst(VSND);$('gt-play').disabled=false}if(!SMP){$('gt-play').innerHTML=ICS+'Chargement…';$('gt-play').disabled=true;await Promise.all([loadPiano(),VOX?loadInst(VSND):0]);$('gt-play').disabled=false}if(loop&&(beat<loopA||beat>=loopB))beat=loopA;t0=ctx.currentTime+0.08;b0=beat;idx=findIdx(beat);playing=true;timer=setInterval(tick,25);$('gt-play').innerHTML=ICS+'Pause'}
+async function start(){initA();ctx.resume();if(SMP&&VOX&&instKeys(VSND).length&&!instReady(VSND)){$('gt-play').disabled=true;await loadInst(VSND);$('gt-play').disabled=false}if(!SMP){$('gt-play').innerHTML=ICS+'Chargement…';$('gt-play').disabled=true;await Promise.all([loadPiano(),VOX?loadInst(VSND):0]);$('gt-play').disabled=false}if(loop&&(beat<loopA||beat>=loopB))beat=loopA;t0=ctx.currentTime+0.08;b0=beat;idx=findIdx(beat);playing=true;timer=setInterval(tick,25);$('gt-play').innerHTML=ICS+'Pause'}
 function stop(){if(playing&&ctx)beat=nowBeat();playing=false;clearInterval(timer);$('gt-play').innerHTML=ICP+'Jouer'}
 window.GT_stop=()=>{if(playing)stop()};
 const grid=$('gt-bars');
@@ -128,7 +134,7 @@ $('gv-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
     setVox(j.parts,'Voix SATB chargées et gardées dans ce navigateur.')}
   catch(_){st.textContent='Ce fichier n’est pas un fichier de voix pour cette pièce.';st.className='status'}};
 $('gv-forget').onclick=()=>{try{localStorage.removeItem('gt-satb')}catch(_){};MIX.M.mute=false;setVox(null,'Voix retirées de ce navigateur.')};
-$('gv-snd').onchange=async e=>{VSND=e.target.value;if(INST[VSND]&&!INST[VSND].buf){const st=$('gv-status');st.textContent='Chargement du son…';st.className='status';await loadInst(VSND);st.textContent=INST[VSND].buf?'Son prêt.':'Ce son n’a pas pu être chargé.';st.className='status'+(INST[VSND].buf?' ok':'')}};
+$('gv-snd').onchange=async e=>{VSND=e.target.value;if(instKeys(VSND).length&&!instReady(VSND)){const st=$('gv-status');st.textContent='Chargement du son…';st.className='status';await loadInst(VSND);const ok=instReady(VSND);st.textContent=ok?'Son prêt.':'Ce son n’a pas pu être chargé.';st.className='status'+(ok?' ok':'')}};
 const b64u={enc:u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
   dec:t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}};
 async function pipe(bytes,stream){return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer())}
