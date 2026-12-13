@@ -512,7 +512,11 @@ details.adv{border-radius:16px;background:#fbfefc}
 .gt-now{background:var(--panel-2);border:1px solid var(--line-hi);border-radius:14px;padding:14px 16px}
 .gt-top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--muted)}
 .gt-ch{font-size:48px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:4px}
-.gt-ly{font-family:var(--read);font-size:19px;min-height:1.5em}
+.gt-ly{font-family:var(--read);font-size:22px;line-height:1.6;min-height:1.6em;margin-top:6px}
+.gt-ly2{font-family:var(--read);font-size:17px;line-height:1.5;min-height:1.5em;color:var(--muted)}
+.gt-ly .sy{position:relative;color:var(--muted)}.gt-ly .sy.k-done{color:var(--ink)}
+.gt-ly .sy.k-cur{color:var(--ink);font-weight:800;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.gt-ly .sy.k-cur::before{content:"";position:absolute;left:50%;top:-6px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--ink)}
 .gt-nx{font-size:14px;color:var(--muted);min-height:1.4em}
 .gt-prog{height:12px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line-hi);cursor:pointer;overflow:hidden}
 .gt-prog div{height:100%;width:0;background:var(--accent-hi)}
@@ -938,7 +942,8 @@ details.adv{border-radius:16px;background:#fbfefc}
           <div class="gt-now">
             <div class="gt-top"><span id="gt-sec">Intro</span><span id="gt-bar">Mesure 1 / 60</span></div>
             <div class="gt-ch" id="gt-ch" aria-live="off">F</div>
-            <div class="gt-ly" id="gt-ly">&nbsp;</div>
+            <div class="gt-ly" id="gt-ly" aria-live="off">&nbsp;</div>
+            <div class="gt-ly2" id="gt-ly2">&nbsp;</div>
             <div class="gt-nx" id="gt-nx"></div>
           </div>
           <div class="gt-prog" id="gt-prog" role="presentation"><div id="gt-pf"></div></div>
@@ -1025,6 +1030,6 @@ details.adv{border-radius:16px;background:#fbfefc}
 <script src="chart-engine.js?v=2"></script>
 <script src="chords.js?v=4"></script>
 <script src="stems.js?v=3"></script>
-<script src="go-tell-it.js?v=12"></script>
+<script src="go-tell-it.js?v=14"></script>
 </body>
 </html>
