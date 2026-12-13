@@ -5,7 +5,14 @@ const M=[16,2,69,18,0.5,69,18.5,0.5,67,19,0.5,65,19.5,0.5,62,20,2,60,22,2,65,24,
 const B=[["Intro","F",""],["Intro","F · Dm",""],["Intro","C7",""],["Intro","F · C7",""],["Refrain","F","Go, tell it on the"],["Refrain","F","mountain,"],["Refrain","C7","Over the hills and"],["Refrain","F","ev'rywhere;"],["Refrain","F","Go, tell it on the"],["Refrain","F · Dm","mountain that"],["Refrain","C7","Jesus Christ is"],["Refrain","F","born. While"],["Couplet 1","F","shepherds kept their"],["Couplet 1","F","watching O'er"],["Couplet 1","C7","silent flocks by"],["Couplet 1","F","night, Be-"],["Couplet 1","F","hold, throughout the"],["Couplet 1","F","heavens There"],["Couplet 1","G7","shone a holy"],["Couplet 1","C · C7","light."],["Refrain","F","Go, tell it on the"],["Refrain","F","mountain,"],["Refrain","C7","Over the hills and"],["Refrain","F","ev'rywhere;"],["Refrain","F","Go, tell it on the"],["Refrain","F · Dm","mountain that"],["Refrain","C7","Jesus Christ is"],["Refrain","F","born. The"],["Couplet 2","F","shepherds feared and"],["Couplet 2","F","trembled When"],["Couplet 2","C7","lo! Above the"],["Couplet 2","F","earth, Rang-"],["Couplet 2","F","out the angel"],["Couplet 2","F","chorus That"],["Couplet 2","G7","hailed our Savior's"],["Couplet 2","C · C7","birth:"],["Refrain","F","Go, tell it on the"],["Refrain","F","mountain,"],["Refrain","C7","Over the hills and"],["Refrain","F","ev'rywhere;"],["Refrain","F","Go, tell it on the"],["Refrain","F · Dm","mountain that"],["Refrain","C7","Jesus Christ is"],["Refrain","F","born. Down"],["Couplet 3","F","in a lowly"],["Couplet 3","F","manger Our"],["Couplet 3","C7","humble Christ was"],["Couplet 3","F","born, And"],["Couplet 3","F","God sent us sal-"],["Couplet 3","F","vation, That"],["Couplet 3","G7","blessed Christmas"],["Couplet 3","C · C7","morn:"],["Refrain final","F","Go, tell it on the"],["Refrain final","F","mountain,"],["Refrain final","C7","Over the hills and"],["Refrain final","F","ev'rywhere;"],["Refrain final","F","Go, tell it on the"],["Refrain final","F · Dm","mountain that"],["Refrain final","C7","Jesus Christ is"],["Refrain final","F","born."]];
 const $=id=>document.getElementById(id);
 if(!$('gt-play'))return;
-const EV=[];for(let i=0;i<P.length;i+=3)EV.push([P[i],P[i+1],P[i+2],0]);for(let i=0;i<M.length;i+=3)EV.push([M[i],M[i+1],M[i+2],1]);EV.sort((a,b)=>a[0]-b[0]);
+let SWR=0.6,SHUF=true;
+function buildEV(){const E=[];
+  for(let i=0;i<P.length;i+=3){const b=P[i],d=P[i+1],m=P[i+2];
+    if(SHUF&&m>=52&&d===1){E.push([b,0.5,m,0,1]);E.push([b+0.5,0.5,m,0,0.5])}else E.push([b,d,m,0,1])}
+  for(let i=0;i<M.length;i+=3)E.push([M[i],M[i+1],M[i+2],1,1]);
+  return E.sort((a,b)=>a[0]-b[0])}
+let EV=buildEV();
+const sw=b=>{const i=Math.floor(b+1e-9),f=b-i;return f<=0.5?i+f*2*SWR:i+SWR+(f-0.5)*2*(1-SWR)};
 const END=240,NN=['Do','Ré♭','Ré','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'],NA=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 let ctx,master,playing=false,beat=0,idx=0,t0=0,b0=0,bpm=104,tr=0,timer=null,lastBar=-1,loop=false,loopA=0,loopB=END;
 const spb=()=>60/bpm;
@@ -23,19 +30,19 @@ function loadPiano(){if(smpLoad)return smpLoad;
     .then(list=>{SMP={1:{},2:{}};list.forEach(([L,m,buf])=>SMP[L][m]=buf)}).catch(()=>{SMP=null});
   return smpLoad}
 const hz=m=>440*Math.pow(2,(m+tr-69)/12);
-function pno(t,d,m){if(!SMP)return synth(t,d,m);
-  const tg=m+tr,m0=SM.reduce((p,c)=>Math.abs(c-tg)<Math.abs(p-tg)?c:p),bass=m<52,L=bass?2:1;
+function pno(t,d,m,v,L){if(!SMP)return synth(t,d,m);
+  const tg=m+tr,m0=SM.reduce((p,c)=>Math.abs(c-tg)<Math.abs(p-tg)?c:p);
   const src=ctx.createBufferSource();src.buffer=SMP[L][m0];src.playbackRate.value=Math.pow(2,(tg-m0)/12);
-  const g=ctx.createGain(),v=bass?0.9:0.6,end=t+Math.max(d*spb(),0.2);
-  g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,end);g.gain.setTargetAtTime(0,end,0.15);
-  src.connect(g);g.connect(master);src.start(t);src.stop(end+1.2)}
+  const g=ctx.createGain(),end=t+Math.max(d*spb(),0.12);
+  g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,end);g.gain.setTargetAtTime(0,end,0.12);
+  src.connect(g);g.connect(master);src.start(t);src.stop(end+1)}
 function synth(t,d,m){const f=hz(m),g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(5000,f*6);const v=m<50?0.5:0.3;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+0.006);g.gain.exponentialRampToValueAtTime(v*0.35,t+0.35);const end=t+Math.max(d*spb(),0.25);g.gain.exponentialRampToValueAtTime(0.0008,end+0.25);[[1,'triangle',1],[2,'sine',0.35],[3,'sine',0.12]].forEach(([h,ty,a])=>{const o=ctx.createOscillator(),og=ctx.createGain();o.type=ty;o.frequency.value=f*h;og.gain.value=a;o.connect(og);og.connect(lp);o.start(t);o.stop(end+0.3)});lp.connect(g);g.connect(master)}
-function mel(t,d,m){const f=hz(m),o=ctx.createOscillator(),g=ctx.createGain(),vb=ctx.createOscillator(),vg=ctx.createGain();o.type='triangle';o.frequency.value=f;vb.frequency.value=5.2;vg.gain.value=f*0.006;vb.connect(vg);vg.connect(o.frequency);const end=t+d*spb()*0.95;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.42,t+0.04);g.gain.setValueAtTime(0.38,Math.max(t+0.05,end-0.05));g.gain.linearRampToValueAtTime(0,end);o.connect(g);g.connect(master);o.start(t);vb.start(t);o.stop(end+0.02);vb.stop(end+0.02)}
+function mel(t,d,m){pno(t,d,m,1.05,2)}
 const b2t=b=>t0+(b-b0)*spb(),nowBeat=()=>b0+(ctx.currentTime-t0)/spb();
 function findIdx(b){const i=EV.findIndex(e=>e[0]>=b-0.001);return i<0?EV.length:i}
 function tick(){const ahead=ctx.currentTime+0.15;
   while(true){const lim=loop?loopB:Infinity;
-    if(idx<EV.length&&EV[idx][0]<lim&&b2t(EV[idx][0])<ahead){const e=EV[idx];const t=Math.max(b2t(e[0]),ctx.currentTime);const d=loop?Math.min(e[1],loopB-e[0]):e[1];if(e[3]===0&&$('gt-cp').checked)pno(t,d,e[2]);if(e[3]===1&&$('gt-cm').checked)mel(t,d,e[2]);idx++;continue}
+    if(idx<EV.length&&EV[idx][0]<lim&&b2t(sw(EV[idx][0]))<ahead){const e=EV[idx];const s0=sw(e[0]),t=Math.max(b2t(s0),ctx.currentTime);const d=sw(loop?Math.min(e[0]+e[1],loopB):e[0]+e[1])-s0;if(e[3]===0&&$('gt-cp').checked){const bass=e[2]<52;pno(t,d,e[2],bass?0.9:0.6*e[4],bass?2:1)}if(e[3]===1&&$('gt-cm').checked)mel(t,d,e[2]);idx++;continue}
     if(loop&&b2t(loopB)<ahead){t0=b2t(loopB);b0=loopA;idx=findIdx(loopA);continue}
     break}
   beat=nowBeat();if(loop&&beat<loopA)beat+=loopB-loopA;ui();if(!loop&&beat>=END+1){stop();beat=0;idx=0;lastBar=-1;ui()}}
@@ -59,6 +66,8 @@ function ui(){const bi=Math.min(59,Math.floor(Math.max(0,beat)/4));$('gt-pf').st
 $('gt-play').onclick=()=>{playing?stop():start()};
 $('gt-rst').onclick=()=>seek(loop?loopA:0);
 $('gt-prog').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();seek(Math.floor((e.clientX-r.left)/r.width*60)*4)};
+$('gt-sw').onchange=e=>{SWR=+e.target.value};
+$('gt-sh').onchange=e=>{SHUF=e.target.checked;EV=buildEV();idx=findIdx(playing?nowBeat():beat)};
 $('gt-vol').oninput=e=>{vol=+e.target.value/100;$('gt-volo').textContent=e.target.value+' %';if(master)master.gain.setTargetAtTime(vol,ctx.currentTime,0.02)};
 $('gt-tp').oninput=e=>{if(playing){b0=nowBeat();t0=ctx.currentTime}bpm=+e.target.value;$('gt-tpo').textContent=bpm};
 const trLbl=()=>{$('gt-tro').textContent=(tr>0?'+':tr<0?'−':'')+Math.abs(tr)+' · '+NN[(5+tr+12)%12]+' majeur'};

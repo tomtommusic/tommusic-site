@@ -948,9 +948,11 @@ details.adv{border-radius:16px;background:#fbfefc}
           <div class="gt-row"><label for="gt-vol">Volume</label><input type="range" id="gt-vol" min="0" max="150" step="5" value="100"><b id="gt-volo">100 %</b></div>
           <div class="gt-row"><label for="gt-tp">Tempo</label><input type="range" id="gt-tp" min="60" max="150" step="1" value="104"><b id="gt-tpo">104</b></div>
           <div class="gt-row"><label for="gt-tr">Transposer</label><input type="range" id="gt-tr" min="-6" max="6" step="1" value="0"><b id="gt-tro">0</b></div>
+          <div class="gt-row"><label for="gt-sw">Swing</label><select class="sel" id="gt-sw" style="width:100%"><option value="0.5">Droit</option><option value="0.6" selected>Léger</option><option value="0.64">Moyen</option><option value="0.667">Triolet (shuffle complet)</option></select><b></b></div>
           <div class="opts">
+            <label><input type="checkbox" id="gt-sh" checked> Accords en croches swing (temps 2 et 4)</label>
             <label><input type="checkbox" id="gt-cp" checked> Piano</label>
-            <label><input type="checkbox" id="gt-cm" checked> Mélodie (guide pour les chanteurs)</label>
+            <label><input type="checkbox" id="gt-cm" checked> Mélodie au piano (guide pour les chanteurs)</label>
           </div>
           <p class="note" style="margin:0;font-size:13px;color:var(--muted)">Barre d'espace : jouer / pause. Touche une mesure pour y aller. Pour boucler : « Boucle », puis touche la dernière mesure.<br>Son de piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0), le même que dans Wolf.</p>
         </div>
@@ -1010,6 +1012,6 @@ details.adv{border-radius:16px;background:#fbfefc}
 <script src="chart-engine.js?v=2"></script>
 <script src="chords.js?v=4"></script>
 <script src="stems.js?v=3"></script>
-<script src="go-tell-it.js?v=2"></script>
+<script src="go-tell-it.js?v=3"></script>
 </body>
 </html>
