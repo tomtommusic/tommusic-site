@@ -124,6 +124,6 @@ $('gv-share').onclick=async()=>{if(!VOX)return;const st=$('gv-status');
     await navigator.clipboard.writeText(url);st.textContent='Lien copié. Les élèves qui l’ouvrent ont les voix déjà chargées.';st.className='status ok'}
   catch(_){st.textContent='La copie n’a pas fonctionné dans ce navigateur.';st.className='status'}};
 renderMix();if(VOX){$('gv-status').textContent='Voix SATB prêtes.';$('gv-status').className='status ok'}
-fromLink();
+fromLink().then(()=>{if(VOX)return;fetch('go-tell-it/voix.json').then(r=>r.ok?r.json():null).then(j=>{if(!VOX&&j&&validParts(j.parts))setVox(j.parts,'Voix SATB prêtes.')}).catch(()=>{})});
 paintChords();trLbl();ui();
 })();
