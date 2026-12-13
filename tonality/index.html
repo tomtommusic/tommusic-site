@@ -528,7 +528,7 @@ details.adv{border-radius:16px;background:#fbfefc}
 .gtbar:hover{border-color:var(--ink)}
 .tab{white-space:nowrap}
 .gv-row{display:grid;grid-template-columns:70px auto auto minmax(0,1fr);align-items:center;gap:8px}
-.gv-row input{accent-color:var(--accent);width:100%}.gv-miss{grid-column:2/-1;color:var(--muted);font-size:13px}
+.gv-row input{accent-color:var(--accent);width:100%}.gv-sep{border-top:1px solid var(--line);padding-top:8px}.gv-miss{grid-column:2/-1;color:var(--muted);font-size:13px}
 @media (max-width:720px){.gt-bars{grid-template-columns:repeat(4,minmax(0,1fr))}.gt-ch{font-size:40px}}
 @media (max-width:480px){.brand .word{display:none}.brand,.brand .bico{flex:none}.side nav .tab{padding:8px 8px;gap:5px}}
 </style>
@@ -963,7 +963,7 @@ details.adv{border-radius:16px;background:#fbfefc}
         <p class="label">Mesures</p>
         <div class="gt-bars" id="gt-bars"></div>
       <div class="card" style="margin-top:16px">
-        <div class="cardhead"><p class="label">Voix du chœur (SATB)</p><button class="lnk" type="button" id="gv-forget">Retirer les fichiers</button></div>
+        <div class="cardhead"><p class="label">Chœur SATB + piano</p><button class="lnk" type="button" id="gv-forget">Retirer les fichiers</button></div>
         <div id="gv-empty">
           <p style="margin:0">Choisis les pistes Soprano, Alto, Ténor et Basse (MP3) sur ton appareil. Elles restent dans ce navigateur seulement : rien n'est envoyé sur le site.</p>
         </div>
@@ -978,7 +978,7 @@ details.adv{border-radius:16px;background:#fbfefc}
           </div>
           <div class="gt-prog" id="gv-prog" role="presentation" style="margin-bottom:12px"><div id="gv-pf"></div></div>
           <div id="gv-rows" style="display:grid;gap:8px"></div>
-          <p class="note" style="margin:10px 0 0;font-size:13px;color:var(--muted)">Pistes de répétition de Michael Kravchuk (michaelkravchuk.com). « Solo » pour n'entendre qu'une voix, « Muet » pour la retirer et la chanter soi-même.</p>
+          <p class="note" style="margin:10px 0 0;font-size:13px;color:var(--muted)">Pistes de répétition de Michael Kravchuk (michaelkravchuk.com). Le piano et la mélodie au piano suivent la piste (refrain, couplet 1, refrain final). « Solo » pour n'entendre qu'une voix, « Muet » pour la retirer et la chanter soi-même.</p>
         </div>
       </div>
     </section>
@@ -1032,7 +1032,7 @@ details.adv{border-radius:16px;background:#fbfefc}
 <script src="chart-engine.js?v=2"></script>
 <script src="chords.js?v=4"></script>
 <script src="stems.js?v=3"></script>
-<script src="go-tell-it.js?v=5"></script>
-<script src="go-tell-it-voix.js?v=1"></script>
+<script src="go-tell-it.js?v=6"></script>
+<script src="go-tell-it-voix.js?v=2"></script>
 </body>
 </html>

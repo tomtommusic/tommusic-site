@@ -30,13 +30,13 @@ function loadPiano(){if(smpLoad)return smpLoad;
     .then(list=>{SMP={1:{},2:{}};list.forEach(([L,m,buf])=>SMP[L][m]=buf)}).catch(()=>{SMP=null});
   return smpLoad}
 const hz=m=>440*Math.pow(2,(m+tr-69)/12);
-function pno(t,d,m,v,L){if(!SMP)return synth(t,d,m);
-  const tg=m+tr,m0=SM.reduce((p,c)=>Math.abs(c-tg)<Math.abs(p-tg)?c:p);
-  const src=ctx.createBufferSource();src.buffer=SMP[L][m0];src.playbackRate.value=Math.pow(2,(tg-m0)/12);
-  const g=ctx.createGain(),end=t+Math.max(d*spb(),0.12);
+function pno(t,d,m,v,L,dest,cents,noTr){const k=noTr?0:tr;if(!SMP)return synth(t,d,m-tr+k,dest);
+  const tg=m+k,m0=SM.reduce((p,c)=>Math.abs(c-tg)<Math.abs(p-tg)?c:p);
+  const src=ctx.createBufferSource();src.buffer=SMP[L][m0];src.playbackRate.value=Math.pow(2,(tg-m0+(cents||0)/100)/12);
+  const g=ctx.createGain(),end=t+Math.max(d*(noTr?1:spb()),0.12);
   g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,end);g.gain.setTargetAtTime(0,end,0.12);
-  src.connect(g);g.connect(master);src.start(t);src.stop(end+1)}
-function synth(t,d,m){const f=hz(m),g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(5000,f*6);const v=m<50?0.5:0.3;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+0.006);g.gain.exponentialRampToValueAtTime(v*0.35,t+0.35);const end=t+Math.max(d*spb(),0.25);g.gain.exponentialRampToValueAtTime(0.0008,end+0.25);[[1,'triangle',1],[2,'sine',0.35],[3,'sine',0.12]].forEach(([h,ty,a])=>{const o=ctx.createOscillator(),og=ctx.createGain();o.type=ty;o.frequency.value=f*h;og.gain.value=a;o.connect(og);og.connect(lp);o.start(t);o.stop(end+0.3)});lp.connect(g);g.connect(master)}
+  src.connect(g);g.connect(dest||master);src.start(t);src.stop(end+1);return src}
+function synth(t,d,m,dest){const f=hz(m),g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(5000,f*6);const v=m<50?0.5:0.3;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+0.006);g.gain.exponentialRampToValueAtTime(v*0.35,t+0.35);const end=t+Math.max(d*spb(),0.25);g.gain.exponentialRampToValueAtTime(0.0008,end+0.25);[[1,'triangle',1],[2,'sine',0.35],[3,'sine',0.12]].forEach(([h,ty,a])=>{const o=ctx.createOscillator(),og=ctx.createGain();o.type=ty;o.frequency.value=f*h;og.gain.value=a;o.connect(og);og.connect(lp);o.start(t);o.stop(end+0.3)});lp.connect(g);g.connect(dest||master)}
 function mel(t,d,m){pno(t,d,m,1.05,2)}
 const b2t=b=>t0+(b-b0)*spb(),nowBeat=()=>b0+(ctx.currentTime-t0)/spb();
 function findIdx(b){const i=EV.findIndex(e=>e[0]>=b-0.001);return i<0?EV.length:i}
@@ -52,6 +52,7 @@ async function start(){if(window.GV_stop)window.GV_stop();initA();ctx.resume();i
 function stop(){if(playing&&ctx)beat=nowBeat();playing=false;clearInterval(timer);$('gt-play').innerHTML=ICP+'Jouer'}
 window.GT_stop=()=>{if(playing)stop()};
 window.GT_ctx=()=>{initA();return ctx};window.GT_master=()=>master;
+window.GT_api={events:()=>EV,sw,pno,loadPiano:()=>{initA();return loadPiano()}};
 const grid=$('gt-bars');
 B.forEach((b,i)=>{const el=document.createElement('button');el.type='button';el.className='gtbar';el.dataset.i=i;el.innerHTML='<span class="n">'+(i+1)+'</span><span class="c"></span>';el.title=b[0]+' · mesure '+(i+1);el.onclick=()=>{if(loopPick!==null){setLoop(loopPick,i);return}seek(i*4)};grid.appendChild(el)});
 const cells=[...grid.children];
