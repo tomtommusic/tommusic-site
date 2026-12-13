@@ -5,7 +5,7 @@ const M=[16,2,69,18,0.5,69,18.5,0.5,67,19,0.5,65,19.5,0.5,62,20,2,60,22,2,65,24,
 const B=[["Intro","F",""],["Intro","F · Dm",""],["Intro","C7",""],["Intro","F · C7",""],["Refrain","F","Go, tell it on the"],["Refrain","F","mountain,"],["Refrain","C7","Over the hills and"],["Refrain","F","ev'rywhere;"],["Refrain","F","Go, tell it on the"],["Refrain","F · Dm","mountain that"],["Refrain","C7","Jesus Christ is"],["Refrain","F","born. While"],["Couplet 1","F","shepherds kept their"],["Couplet 1","F","watching O'er"],["Couplet 1","C7","silent flocks by"],["Couplet 1","F","night, Be-"],["Couplet 1","F","hold, throughout the"],["Couplet 1","F","heavens There"],["Couplet 1","G7","shone a holy"],["Couplet 1","C · C7","light."],["Refrain","F","Go, tell it on the"],["Refrain","F","mountain,"],["Refrain","C7","Over the hills and"],["Refrain","F","ev'rywhere;"],["Refrain","F","Go, tell it on the"],["Refrain","F · Dm","mountain that"],["Refrain","C7","Jesus Christ is"],["Refrain","F","born. The"],["Couplet 2","F","shepherds feared and"],["Couplet 2","F","trembled When"],["Couplet 2","C7","lo! Above the"],["Couplet 2","F","earth, Rang-"],["Couplet 2","F","out the angel"],["Couplet 2","F","chorus That"],["Couplet 2","G7","hailed our Savior's"],["Couplet 2","C · C7","birth:"],["Refrain","F","Go, tell it on the"],["Refrain","F","mountain,"],["Refrain","C7","Over the hills and"],["Refrain","F","ev'rywhere;"],["Refrain","F","Go, tell it on the"],["Refrain","F · Dm","mountain that"],["Refrain","C7","Jesus Christ is"],["Refrain","F","born. Down"],["Couplet 3","F","in a lowly"],["Couplet 3","F","manger Our"],["Couplet 3","C7","humble Christ was"],["Couplet 3","F","born, And"],["Couplet 3","F","God sent us sal-"],["Couplet 3","F","vation, That"],["Couplet 3","G7","blessed Christmas"],["Couplet 3","C · C7","morn:"],["Refrain final","F","Go, tell it on the"],["Refrain final","F","mountain,"],["Refrain final","C7","Over the hills and"],["Refrain final","F","ev'rywhere;"],["Refrain final","F","Go, tell it on the"],["Refrain final","F · Dm","mountain that"],["Refrain final","C7","Jesus Christ is"],["Refrain final","F","born."]];
 const $=id=>document.getElementById(id);
 if(!$('gt-play'))return;
-let SWR=0.6,SHUF=true;
+let SWR=0.65,SHUF=true;
 function buildEV(){const E=[];
   for(let i=0;i<P.length;i+=3){const b=P[i],d=P[i+1],m=P[i+2];
     if(SHUF&&m>=52&&d===1){E.push([b,0.5,m,0,1]);E.push([b+0.5,0.5,m,0,0.5])}else E.push([b,d,m,0,1])}
@@ -14,7 +14,7 @@ function buildEV(){const E=[];
 let EV=buildEV();
 const sw=b=>{const i=Math.floor(b+1e-9),f=b-i;return f<=0.5?i+f*2*SWR:i+SWR+(f-0.5)*2*(1-SWR)};
 const END=240,NN=['Do','Ré♭','Ré','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'],NA=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
-let ctx,master,playing=false,beat=0,idx=0,t0=0,b0=0,bpm=104,tr=0,timer=null,lastBar=-1,loop=false,loopA=0,loopB=END;
+let ctx,master,playing=false,beat=0,idx=0,t0=0,b0=0,bpm=100,tr=0,timer=null,lastBar=-1,loop=false,loopA=0,loopB=END;
 const spb=()=>60/bpm;
 function trc(c){return c.split(' · ').map(x=>{const m=x.match(/^([A-G]b?)(.*)$/);const n=NA.indexOf(m[1]);return NA[(n+tr+120)%12]+m[2]}).join(' · ')}
 let vol=1,limIn,SMP=null,smpLoad=null;
