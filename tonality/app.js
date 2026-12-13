@@ -822,7 +822,6 @@ function go(view, push = true) {
   $(lib ? 't-lib' : gt ? 't-gt' : 't-ec').setAttribute('aria-current', 'page');
   if (lib) renderLib();
   if (!gt && window.GT_stop) window.GT_stop();
-  if (!gt && window.GV_stop) window.GV_stop();
   updateBarVisibility();
   if (push && location.hash !== '#' + view) try { history.replaceState(null, '', '#' + view); } catch (e) { location.hash = view; }
   window.scrollTo(0, 0);

@@ -953,8 +953,6 @@ details.adv{border-radius:16px;background:#fbfefc}
           <div class="gt-row"><label for="gt-sw">Swing</label><select class="sel" id="gt-sw" style="width:100%"><option value="0.5">Droit</option><option value="0.6">Léger</option><option value="0.65" selected>Moyen (comme la piste de Kravchuk)</option><option value="0.667">Triolet (shuffle complet)</option></select><b></b></div>
           <div class="opts">
             <label><input type="checkbox" id="gt-sh" checked> Accords en croches swing (temps 2 et 4)</label>
-            <label><input type="checkbox" id="gt-cp" checked> Piano</label>
-            <label><input type="checkbox" id="gt-cm" checked> Mélodie au piano (guide pour les chanteurs)</label>
           </div>
           <p class="note" style="margin:0;font-size:13px;color:var(--muted)">Barre d'espace : jouer / pause. Touche une mesure pour y aller. Pour boucler : « Boucle », puis touche la dernière mesure.<br>Son de piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0), le même que dans Wolf.</p>
         </div>
@@ -963,23 +961,13 @@ details.adv{border-radius:16px;background:#fbfefc}
         <p class="label">Mesures</p>
         <div class="gt-bars" id="gt-bars"></div>
       <div class="card" style="margin-top:16px">
-        <div class="cardhead"><p class="label">Chœur SATB + piano</p><button class="lnk" type="button" id="gv-forget">Retirer les fichiers</button></div>
-        <div id="gv-empty">
-          <p style="margin:0">Choisis les pistes Soprano, Alto, Ténor et Basse (MP3) sur ton appareil. Elles restent dans ce navigateur seulement : rien n'est envoyé sur le site.</p>
-        </div>
-        <div class="toolbar"><button class="btn" type="button" id="gv-pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Choisir les fichiers</button>
-          <input type="file" id="gv-file" accept="audio/*,.mp3" multiple hidden></div>
+        <div class="cardhead"><p class="label">Mélangeur</p><button class="lnk" type="button" id="gv-forget" hidden>Retirer les voix</button></div>
+        <div id="gt-mix" style="display:grid;gap:8px"></div>
+        <div class="gt-row" id="gv-snd-row" hidden><label for="gv-snd">Son des voix</label><select class="sel" id="gv-snd" style="width:100%"><option value="vox" selected>Voix synthé (« ou »)</option><option value="piano">Piano</option></select><b></b></div>
+        <div class="toolbar"><button class="btn small" type="button" id="gv-pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Charger le fichier des voix</button>
+          <input type="file" id="gv-file" accept=".json,application/json" hidden></div>
         <p class="status" id="gv-status" role="status"></p>
-        <div id="gv-mix" hidden>
-          <div class="toolbar" style="margin-bottom:10px">
-            <button class="btn primary" type="button" id="gv-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Jouer les voix</button>
-            <button class="btn" type="button" id="gv-back">− 5 s</button>
-            <b id="gv-t" style="font-variant-numeric:tabular-nums">0:00 / 0:00</b>
-          </div>
-          <div class="gt-prog" id="gv-prog" role="presentation" style="margin-bottom:12px"><div id="gv-pf"></div></div>
-          <div id="gv-rows" style="display:grid;gap:8px"></div>
-          <p class="note" style="margin:10px 0 0;font-size:13px;color:var(--muted)">Pistes de répétition de Michael Kravchuk (michaelkravchuk.com). Le piano et la mélodie au piano suivent la piste (refrain, couplet 1, refrain final). « Solo » pour n'entendre qu'une voix, « Muet » pour la retirer et la chanter soi-même.</p>
-        </div>
+        <p class="note" style="margin:0;font-size:13px;color:var(--muted)">Les voix SATB viennent d'un fichier gardé dans ce navigateur seulement. Elles suivent le tempo, le swing, la transposition et la boucle. La mélodie au piano est coupée quand les voix sont chargées, puisque la soprano la chante.</p>
       </div>
     </section>
 
@@ -1032,7 +1020,6 @@ details.adv{border-radius:16px;background:#fbfefc}
 <script src="chart-engine.js?v=2"></script>
 <script src="chords.js?v=4"></script>
 <script src="stems.js?v=3"></script>
-<script src="go-tell-it.js?v=6"></script>
-<script src="go-tell-it-voix.js?v=2"></script>
+<script src="go-tell-it.js?v=7"></script>
 </body>
 </html>
