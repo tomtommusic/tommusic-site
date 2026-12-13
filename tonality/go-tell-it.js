@@ -98,17 +98,32 @@ function renderMix(){const box=$('gt-mix');box.textContent='';
     row.appendChild(mk('Solo','solo'));row.appendChild(mk('Muet','mute'));
     const r=document.createElement('input');r.type='range';r.min=0;r.max=150;r.step=5;r.value=Math.round((MIX[k].vol==null?1:MIX[k].vol)*100);r.setAttribute('aria-label','Volume '+label);
     r.oninput=()=>{MIX[k].vol=r.value/100;applyMix()};row.appendChild(r);box.appendChild(row)});
-  $('gv-forget').hidden=!VOX;$('gv-snd-row').hidden=!VOX}
+  $('gv-forget').hidden=!VOX;$('gv-snd-row').hidden=!VOX;$('gv-share').hidden=!VOX}
 function setVox(parts,msg){VOX=parts;if(parts){MIX.M.mute=true}EV=buildEV();idx=findIdx(playing?nowBeat():beat);renderMix();applyMix();const st=$('gv-status');st.textContent=msg;st.className='status ok'}
 $('gv-pick').onclick=()=>$('gv-file').click();
 $('gv-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const st=$('gv-status');
-  try{const j=JSON.parse(await f.text());if(!j||j.format!=='tonality-go-tell-it-satb'||!j.parts)throw 0;
-    for(const k of VK){const a=j.parts[k];if(!Array.isArray(a)||a.length%3||a.some(x=>typeof x!=='number'))throw 0}
+  try{const j=JSON.parse(await f.text());if(!j||j.format!=='tonality-go-tell-it-satb'||!validParts(j.parts))throw 0;
     try{localStorage.setItem('gt-satb',JSON.stringify({parts:j.parts}))}catch(_){}
     setVox(j.parts,'Voix SATB chargées et gardées dans ce navigateur.')}
   catch(_){st.textContent='Ce fichier n’est pas un fichier de voix pour cette pièce.';st.className='status'}};
 $('gv-forget').onclick=()=>{try{localStorage.removeItem('gt-satb')}catch(_){};MIX.M.mute=false;setVox(null,'Voix retirées de ce navigateur.')};
 $('gv-snd').onchange=e=>{VSND=e.target.value};
+const b64u={enc:u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  dec:t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}};
+async function pipe(bytes,stream){return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer())}
+function validParts(p){return p&&VK.every(k=>Array.isArray(p[k])&&p[k].length%3===0&&p[k].every(x=>typeof x==='number'&&isFinite(x)))}
+async function fromLink(){const m=location.hash.match(/[#&]voix=([A-Za-z0-9_-]+)/);if(!m)return;
+  try{const raw=await pipe(b64u.dec(m[1]),new DecompressionStream('deflate-raw'));const j=JSON.parse(new TextDecoder().decode(raw));if(!validParts(j.parts))throw 0;
+    try{localStorage.setItem('gt-satb',JSON.stringify({parts:j.parts}))}catch(_){}
+    setVox(j.parts,'Voix SATB chargées depuis le lien et gardées dans ce navigateur.')}
+  catch(_){const st=$('gv-status');st.textContent='Le lien des voix est incomplet ou abîmé.';st.className='status'}
+  try{history.replaceState(null,'','#go-tell-it')}catch(_){}}
+$('gv-share').onclick=async()=>{if(!VOX)return;const st=$('gv-status');
+  try{const z=await pipe(new TextEncoder().encode(JSON.stringify({parts:VOX})),new CompressionStream('deflate-raw'));
+    const url=location.origin+location.pathname+'#go-tell-it&voix='+b64u.enc(z);
+    await navigator.clipboard.writeText(url);st.textContent='Lien copié. Les élèves qui l’ouvrent ont les voix déjà chargées.';st.className='status ok'}
+  catch(_){st.textContent='La copie n’a pas fonctionné dans ce navigateur.';st.className='status'}};
 renderMix();if(VOX){$('gv-status').textContent='Voix SATB prêtes.';$('gv-status').className='status ok'}
+fromLink();
 paintChords();trLbl();ui();
 })();

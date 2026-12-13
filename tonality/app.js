@@ -823,11 +823,11 @@ function go(view, push = true) {
   if (lib) renderLib();
   if (!gt && window.GT_stop) window.GT_stop();
   updateBarVisibility();
-  if (push && location.hash !== '#' + view) try { history.replaceState(null, '', '#' + view); } catch (e) { location.hash = view; }
+  if (push && !location.hash.startsWith('#' + view)) try { history.replaceState(null, '', '#' + view); } catch (e) { location.hash = view; }
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => go(t.dataset.view)));
-const viewFromHash = () => ({ '#librairie': 'librairie', '#go-tell-it': 'go-tell-it' })[location.hash] || 'ecouter';
+const viewFromHash = () => location.hash.startsWith('#go-tell-it') ? 'go-tell-it' : (location.hash === '#librairie' ? 'librairie' : 'ecouter');
 window.addEventListener('hashchange', () => go(viewFromHash(), false));
 
 /* ================= Branchements ================= */
