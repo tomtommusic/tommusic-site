@@ -103,12 +103,19 @@ function karaoke(){let cur=-1;for(let i=0;i<SYL.length;i++){if(sw(SYL[i][0])<=be
   if(cur>=0&&cur+1<SYL.length&&LINE_OF[cur+1]!==li&&sw(SYL[cur+1][0])-beat<0.6)li=LINE_OF[cur+1];
   if(li!==kLine){kLine=li;lineEl(li,$('gt-ly'));lineEl(li<0?0:li+1,$('gt-ly2'));kCur=-2}
   if(cur!==kCur){kCur=cur;$('gt-ly').querySelectorAll('.sy').forEach(sp=>{const i=+sp.dataset.i;sp.classList.toggle('k-done',i<cur);sp.classList.toggle('k-cur',i===cur)})}}
-function ui(){const bi=Math.min(59,Math.floor(Math.max(0,beat)/4));$('gt-pf').style.width=(Math.min(beat,END)/END*100).toFixed(1)+'%';karaoke();if(bi===lastBar)return;
-  cells.forEach(c=>c.removeAttribute('aria-current'));lastBar=bi;cells[bi].setAttribute('aria-current','true');
+function ui(){const bi=Math.min(59,Math.floor(Math.max(0,beat)/4));if(!dragging){const pc=(Math.min(beat,END)/END*100).toFixed(1)+'%';$('gt-pf').style.width=pc;$('gt-th').style.left=pc}karaoke();if(bi===lastBar)return;
+  cells.forEach(c=>c.removeAttribute('aria-current'));lastBar=bi;scr.setAttribute('aria-valuenow',bi+1);cells[bi].setAttribute('aria-current','true');
   const b=B[bi];$('gt-sec').textContent=b[0];$('gt-bar').textContent='Mesure '+(bi+1)+' / 60';$('gt-ch').textContent=trc(b[1]);$('gt-nx').textContent=bi<59?'Ensuite : '+trc(B[bi+1][1]):''}
 $('gt-play').onclick=()=>{playing?stop():start()};
 $('gt-rst').onclick=()=>seek(loop?loopA:0);
-$('gt-prog').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();seek(Math.floor((e.clientX-r.left)/r.width*60)*4)};
+let dragging=false;const scr=$('gt-prog');
+function barAt(x){const r=scr.getBoundingClientRect();return Math.max(0,Math.min(59,Math.floor((x-r.left)/r.width*60)))}
+function showAt(bi){const pc=(bi*4/END*100).toFixed(2)+'%';$('gt-pf').style.width=pc;$('gt-th').style.left=pc;const tip=$('gt-tip');tip.hidden=false;tip.style.left=pc;tip.textContent='Mesure '+(bi+1)+' · '+B[bi][0]}
+scr.addEventListener('pointerdown',e=>{dragging=true;scr.classList.add('drag');scr.setPointerCapture(e.pointerId);showAt(barAt(e.clientX));e.preventDefault()});
+scr.addEventListener('pointermove',e=>{if(dragging)showAt(barAt(e.clientX))});
+const endDrag=e=>{if(!dragging)return;dragging=false;scr.classList.remove('drag');$('gt-tip').hidden=true;seek(barAt(e.clientX)*4)};
+scr.addEventListener('pointerup',endDrag);scr.addEventListener('pointercancel',e=>{dragging=false;scr.classList.remove('drag');$('gt-tip').hidden=true;lastBar=-1;ui()});
+scr.addEventListener('keydown',e=>{const bi=Math.min(59,Math.floor(beat/4));if(e.key==='ArrowRight'){e.preventDefault();seek(Math.min(59,bi+1)*4)}else if(e.key==='ArrowLeft'){e.preventDefault();seek(Math.max(0,bi-1)*4)}});
 $('gt-sw').onchange=e=>{SWR=+e.target.value};
 $('gt-sh').onchange=e=>{SHUF=e.target.checked;EV=buildEV();idx=findIdx(playing?nowBeat():beat)};
 $('gt-vol').oninput=e=>{vol=+e.target.value/100;$('gt-volo').textContent=e.target.value+' %';if(master)master.gain.setTargetAtTime(vol,ctx.currentTime,0.02)};

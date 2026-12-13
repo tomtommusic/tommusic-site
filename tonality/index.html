@@ -520,6 +520,13 @@ details.adv{border-radius:16px;background:#fbfefc}
 .gt-nx{font-size:14px;color:var(--muted);min-height:1.4em}
 .gt-prog{height:12px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line-hi);cursor:pointer;overflow:hidden}
 .gt-prog div{height:100%;width:0;background:var(--accent-hi)}
+.gt-scrub{position:relative;height:48px;margin:2px 13px 8px;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+.gt-track{position:absolute;left:0;right:0;top:18px;height:12px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line-hi);overflow:hidden}
+.gt-track div{height:100%;width:0;background:var(--accent-hi)}
+.gt-thumb{position:absolute;top:11px;left:0;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.gt-scrub.drag .gt-thumb{width:32px;height:32px;margin-left:-16px;top:8px}
+.gt-scrub:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:8px}
+.gt-tip{position:absolute;top:-30px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
 .gt-row{display:grid;grid-template-columns:90px minmax(0,1fr) auto;align-items:center;gap:10px;font-size:14px}
 .gt-row label{color:var(--muted);font-weight:600}.gt-row input{accent-color:var(--accent)}
 .gt-row b{font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
@@ -946,7 +953,7 @@ details.adv{border-radius:16px;background:#fbfefc}
             <div class="gt-ly2" id="gt-ly2">&nbsp;</div>
             <div class="gt-nx" id="gt-nx"></div>
           </div>
-          <div class="gt-prog" id="gt-prog" role="presentation"><div id="gt-pf"></div></div>
+          <div class="gt-scrub" id="gt-prog" role="slider" tabindex="0" aria-label="Position dans la pièce" aria-valuemin="1" aria-valuemax="60" aria-valuenow="1"><div class="gt-track"><div id="gt-pf"></div></div><div class="gt-thumb" id="gt-th"></div><div class="gt-tip" id="gt-tip" hidden></div></div>
           <div class="toolbar">
             <button class="btn primary big" type="button" id="gt-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Jouer</button>
             <button class="btn" type="button" id="gt-rst" aria-label="Recommencer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-9 6 9 6z"/></svg>Début</button>
@@ -1030,6 +1037,6 @@ details.adv{border-radius:16px;background:#fbfefc}
 <script src="chart-engine.js?v=2"></script>
 <script src="chords.js?v=4"></script>
 <script src="stems.js?v=3"></script>
-<script src="go-tell-it.js?v=16"></script>
+<script src="go-tell-it.js?v=17"></script>
 </body>
 </html>
