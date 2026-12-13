@@ -5,7 +5,8 @@ const M=[16,2,69,18,0.5,69,18.5,0.5,67,19,0.5,65,19.5,0.5,62,20,2,60,22,2,65,24,
 const B=[["Intro","F",""],["Intro","F · Dm",""],["Intro","G7",""],["Intro","C · C7",""],["Refrain","F","Go, tell it on the"],["Refrain","F","mountain,"],["Refrain","C7","Over the hills and"],["Refrain","F","ev'rywhere;"],["Refrain","F","Go, tell it on the"],["Refrain","F · Dm","mountain that"],["Refrain","C7","Jesus Christ is"],["Refrain","F","born. While"],["Couplet 1","F","shepherds kept their"],["Couplet 1","F","watching O'er"],["Couplet 1","C7","silent flocks by"],["Couplet 1","F","night, Be-"],["Couplet 1","F","hold, throughout the"],["Couplet 1","F","heavens There"],["Couplet 1","G7","shone a holy"],["Couplet 1","C · C7","light."],["Refrain","F","Go, tell it on the"],["Refrain","F","mountain,"],["Refrain","C7","Over the hills and"],["Refrain","F","ev'rywhere;"],["Refrain","F","Go, tell it on the"],["Refrain","F · Dm","mountain that"],["Refrain","C7","Jesus Christ is"],["Refrain","F","born. The"],["Couplet 2","F","shepherds feared and"],["Couplet 2","F","trembled When"],["Couplet 2","C7","lo! Above the"],["Couplet 2","F","earth, Rang-"],["Couplet 2","F","out the angel"],["Couplet 2","F","chorus That"],["Couplet 2","G7","hailed our Savior's"],["Couplet 2","C · C7","birth:"],["Refrain","F","Go, tell it on the"],["Refrain","F","mountain,"],["Refrain","C7","Over the hills and"],["Refrain","F","ev'rywhere;"],["Refrain","F","Go, tell it on the"],["Refrain","F · Dm","mountain that"],["Refrain","C7","Jesus Christ is"],["Refrain","F","born. Down"],["Couplet 3","F","in a lowly"],["Couplet 3","F","manger Our"],["Couplet 3","C7","humble Christ was"],["Couplet 3","F","born, And"],["Couplet 3","F","God sent us sal-"],["Couplet 3","F","vation, That"],["Couplet 3","G7","blessed Christmas"],["Couplet 3","C · C7","morn:"],["Refrain final","F","Go, tell it on the"],["Refrain final","F","mountain,"],["Refrain final","C7","Over the hills and"],["Refrain final","F","ev'rywhere;"],["Refrain final","F","Go, tell it on the"],["Refrain final","F · Dm","mountain that"],["Refrain final","C7","Jesus Christ is"],["Refrain final","F","born."]];
 const $=id=>document.getElementById(id);
 if(!$('gt-play'))return;
-let SWR=0.65,SHUF=true,VOX=null,VSND='vox';
+let SWR=0.65,SHUF=true,VOX=null,VSND='cordes';
+const INST={cordes:{notes:[38, 40, 42, 44, 47, 49, 52, 55, 57, 59, 62, 64, 66, 69, 71, 74, 76, 79, 83],buf:null,load:null}};
 const VK=['S','A','T','B'],ROWS=[['P','Piano'],['M','Mélodie (piano)'],['S','Soprano'],['A','Alto'],['T','Ténor'],['B','Basse']];
 const MIX={P:{},M:{},S:{},A:{},T:{},B:{}};let BUS={};
 try{const j=JSON.parse(localStorage.getItem('gt-satb')||'null');if(j&&j.parts)VOX=j.parts}catch(e){}
@@ -14,7 +15,7 @@ function buildEV(){const E=[];
   for(let i=0;i<P.length;i+=3){const b=P[i],d=P[i+1],m=P[i+2];
     if(SHUF&&m>=52&&d===1){E.push([b,0.5,m,0,1]);E.push([b+0.5,0.5,m,0,0.5])}else E.push([b,d,m,0,1])}
   for(let i=0;i<M.length;i+=3)E.push([M[i],M[i+1],M[i+2],1,1]);
-  if(VOX)VK.forEach((k,j)=>{const a=VOX[k]||[];for(let i=0;i<a.length;i+=3)E.push([a[i],a[i+1],a[i+2],2+j,1])});
+  if(VOX)VK.forEach((k,j)=>{const a=VOX[k]||[];for(let i=0;i<a.length;i+=3)if(a[i]>=15.999)E.push([a[i],a[i+1],a[i+2],2+j,1])});
   return E.sort((a,b)=>a[0]-b[0])}
 let EV=buildEV();
 const sw=b=>{const i=Math.floor(b+1e-9),f=b-i;return f<=0.5?i+f*2*SWR:i+SWR+(f-0.5)*2*(1-SWR)};
@@ -46,14 +47,23 @@ function pno(t,d,m,v,L,dest,cents,noTr){const k=noTr?0:tr;if(!SMP)return synth(t
   src.connect(g);g.connect(dest||master);src.start(t);src.stop(end+1);return src}
 function synth(t,d,m,dest){const f=hz(m),g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(5000,f*6);const v=m<50?0.5:0.3;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+0.006);g.gain.exponentialRampToValueAtTime(v*0.35,t+0.35);const end=t+Math.max(d*spb(),0.25);g.gain.exponentialRampToValueAtTime(0.0008,end+0.25);[[1,'triangle',1],[2,'sine',0.35],[3,'sine',0.12]].forEach(([h,ty,a])=>{const o=ctx.createOscillator(),og=ctx.createGain();o.type=ty;o.frequency.value=f*h;og.gain.value=a;o.connect(og);og.connect(lp);o.start(t);o.stop(end+0.3)});lp.connect(g);g.connect(dest||master)}
 function mel(t,d,m){pno(t,d,m,1.05,2,BUS.M)}
-function vox(t,d,m,dest,lvl){const f=hz(m),end=t+Math.max(d*spb()*0.97,0.1),g=ctx.createGain(),lp=ctx.createBiquadFilter(),f1=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter(),mix=ctx.createGain();
-  lp.type='lowpass';lp.frequency.value=1800;f1.type='bandpass';f1.frequency.value=380;f1.Q.value=3;f2.type='bandpass';f2.frequency.value=950;f2.Q.value=4;
-  const vb=ctx.createOscillator(),vg=ctx.createGain();vb.frequency.value=5;vg.gain.value=f*0.007;vb.connect(vg);
-  [-6,6].forEach(dt=>{const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;vg.connect(o.frequency);o.connect(lp);o.start(t);o.stop(end+0.2)});
-  lp.connect(f1);lp.connect(f2);const dry=ctx.createGain();dry.gain.value=0.25;lp.connect(dry);f1.connect(mix);f2.connect(mix);dry.connect(mix);mix.gain.value=1.6;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lvl,t+0.05);g.gain.setValueAtTime(lvl,Math.max(t+0.06,end-0.06));g.gain.linearRampToValueAtTime(0,end+0.04);
+const FMT={S:[420,1050,0.35,0.55],A:[400,980,0.35,0.6],T:[360,900,0.45,0.8],B:[320,760,0.55,1.0]};
+function vox(t,d,m,dest,lvl,k){const f=hz(m),end=t+Math.max(d*spb()*0.97,0.1),g=ctx.createGain(),lp=ctx.createBiquadFilter(),f1=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter(),mix=ctx.createGain(),[F1,F2,dryL,fundL]=FMT[k];
+  lp.type='lowpass';lp.frequency.value=2200;f1.type='bandpass';f1.frequency.value=Math.max(F1,f*1.5);f1.Q.value=2.5;f2.type='bandpass';f2.frequency.value=F2;f2.Q.value=3.5;
+  const vb=ctx.createOscillator(),vg=ctx.createGain();vb.frequency.value=5;vg.gain.value=f*0.006;vb.connect(vg);
+  [-5,5].forEach(dt=>{const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;vg.connect(o.frequency);o.connect(lp);o.start(t);o.stop(end+0.2)});
+  const fo=ctx.createOscillator(),fg=ctx.createGain();fo.type='sine';fo.frequency.value=f;vg.connect(fo.frequency);fg.gain.value=fundL;fo.connect(fg);fg.connect(mix);fo.start(t);fo.stop(end+0.2);
+  const dry=ctx.createGain();dry.gain.value=dryL;lp.connect(f1);lp.connect(f2);lp.connect(dry);f1.connect(mix);f2.connect(mix);dry.connect(mix);mix.gain.value=1.3;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lvl,t+0.04);g.gain.setValueAtTime(lvl,Math.max(t+0.05,end-0.06));g.gain.linearRampToValueAtTime(0,end+0.04);
   mix.connect(g);g.connect(dest);vb.start(t);vb.stop(end+0.2)}
-function voice(t,d,m,k){if(VSND==='piano')pno(t,d,m,0.75,1,BUS[k]);else vox(t,d,m,BUS[k],k==='B'?0.55:0.42)}
+function loadInst(n){const I=INST[n];if(!I)return Promise.resolve();if(I.load)return I.load;initA();
+  I.load=Promise.all(I.notes.map(m=>fetch('go-tell-it/'+n+'/'+m+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((ok,ko)=>ctx.decodeAudioData(ab,ok,ko))).then(b=>[m,b])))
+    .then(l=>{I.buf={};l.forEach(([m,b])=>I.buf[m]=b)}).catch(()=>{I.buf=null});return I.load}
+function inst(t,d,m,dest,lvl,I){const tg=m+tr,m0=I.notes.reduce((p,c)=>Math.abs(c-tg)<Math.abs(p-tg)?c:p);
+  const src=ctx.createBufferSource();src.buffer=I.buf[m0];src.playbackRate.value=Math.pow(2,(tg-m0)/12);
+  const g=ctx.createGain(),end=t+Math.max(d*spb()*0.96,0.1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lvl,t+0.025);g.gain.setValueAtTime(lvl,end);g.gain.setTargetAtTime(0,end,0.06);
+  src.connect(g);g.connect(dest);src.start(t);src.stop(end+0.5)}
+function voice(t,d,m,k){const I=INST[VSND];if(VSND==='piano')pno(t,d,m,0.75,1,BUS[k]);else if(I&&I.buf)inst(t,d,m,BUS[k],0.6,I);else vox(t,d,m,BUS[k],k==='B'?0.5:0.4,k)}
 const b2t=b=>t0+(b-b0)*spb(),nowBeat=()=>b0+(ctx.currentTime-t0)/spb();
 function findIdx(b){const i=EV.findIndex(e=>e[0]>=b-0.001);return i<0?EV.length:i}
 function tick(){const ahead=ctx.currentTime+0.15;
@@ -64,7 +74,7 @@ function tick(){const ahead=ctx.currentTime+0.15;
   beat=nowBeat();if(loop&&beat<loopA)beat+=loopB-loopA;ui();if(!loop&&beat>=END+1){stop();beat=0;idx=0;lastBar=-1;ui()}}
 function seek(b){beat=Math.max(0,Math.min(END-0.01,b));idx=findIdx(beat);if(playing){t0=ctx.currentTime+0.05;b0=beat}lastBar=-1;ui()}
 const ICP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',ICS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
-async function start(){initA();ctx.resume();if(!SMP){$('gt-play').innerHTML=ICS+'Chargement…';$('gt-play').disabled=true;await loadPiano();$('gt-play').disabled=false}if(loop&&(beat<loopA||beat>=loopB))beat=loopA;t0=ctx.currentTime+0.08;b0=beat;idx=findIdx(beat);playing=true;timer=setInterval(tick,25);$('gt-play').innerHTML=ICS+'Pause'}
+async function start(){initA();ctx.resume();if(SMP&&VOX&&INST[VSND]&&!INST[VSND].buf){$('gt-play').disabled=true;await loadInst(VSND);$('gt-play').disabled=false}if(!SMP){$('gt-play').innerHTML=ICS+'Chargement…';$('gt-play').disabled=true;await Promise.all([loadPiano(),VOX?loadInst(VSND):0]);$('gt-play').disabled=false}if(loop&&(beat<loopA||beat>=loopB))beat=loopA;t0=ctx.currentTime+0.08;b0=beat;idx=findIdx(beat);playing=true;timer=setInterval(tick,25);$('gt-play').innerHTML=ICS+'Pause'}
 function stop(){if(playing&&ctx)beat=nowBeat();playing=false;clearInterval(timer);$('gt-play').innerHTML=ICP+'Jouer'}
 window.GT_stop=()=>{if(playing)stop()};
 const grid=$('gt-bars');
@@ -107,7 +117,7 @@ $('gv-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
     setVox(j.parts,'Voix SATB chargées et gardées dans ce navigateur.')}
   catch(_){st.textContent='Ce fichier n’est pas un fichier de voix pour cette pièce.';st.className='status'}};
 $('gv-forget').onclick=()=>{try{localStorage.removeItem('gt-satb')}catch(_){};MIX.M.mute=false;setVox(null,'Voix retirées de ce navigateur.')};
-$('gv-snd').onchange=e=>{VSND=e.target.value};
+$('gv-snd').onchange=async e=>{VSND=e.target.value;if(INST[VSND]&&!INST[VSND].buf){const st=$('gv-status');st.textContent='Chargement du son…';st.className='status';await loadInst(VSND);st.textContent=INST[VSND].buf?'Son prêt.':'Ce son n’a pas pu être chargé.';st.className='status'+(INST[VSND].buf?' ok':'')}};
 const b64u={enc:u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
   dec:t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}};
 async function pipe(bytes,stream){return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer())}
