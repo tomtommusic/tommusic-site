@@ -86,7 +86,13 @@ function tick(){const ahead=ctx.currentTime+0.15;
   beat=nowBeat();if(loop&&beat<loopA)beat+=loopB-loopA;ui();if(!loop&&beat>=END+1){stop();beat=0;idx=0;lastBar=-1;ui()}}
 function seek(b){beat=Math.max(0,Math.min(END-0.01,b));idx=findIdx(beat);if(playing){t0=ctx.currentTime+0.05;b0=beat}lastBar=-1;ui()}
 const ICP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',ICS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
-async function start(){initA();ctx.resume();if(SMP&&VOX&&instKeys(VSND).length&&!instReady(VSND)){$('gt-play').disabled=true;await loadInst(VSND);$('gt-play').disabled=false}if(!SMP){$('gt-play').innerHTML=ICS+'Chargement…';$('gt-play').disabled=true;await Promise.all([loadPiano(),VOX?loadInst(VSND):0]);$('gt-play').disabled=false}if(loop&&(beat<loopA||beat>=loopB))beat=loopA;t0=ctx.currentTime+0.08;b0=beat;idx=findIdx(beat);playing=true;timer=setInterval(tick,25);$('gt-play').innerHTML=ICS+'Pause'}
+let unlockEl=null;
+function iosUnlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
+  if(!unlockEl){const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+    unlockEl=document.createElement('audio');unlockEl.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));unlockEl.loop=true;unlockEl.setAttribute('playsinline','');unlockEl.setAttribute('x-webkit-airplay','deny')}
+  const pr=unlockEl.play();if(pr&&pr.catch)pr.catch(()=>{})}
+async function start(){iosUnlock();initA();if(ctx.state!=='running')ctx.resume();if(SMP&&VOX&&instKeys(VSND).length&&!instReady(VSND)){$('gt-play').disabled=true;await loadInst(VSND);$('gt-play').disabled=false}if(!SMP){$('gt-play').innerHTML=ICS+'Chargement…';$('gt-play').disabled=true;await Promise.all([loadPiano(),VOX?loadInst(VSND):0]);$('gt-play').disabled=false}if(loop&&(beat<loopA||beat>=loopB))beat=loopA;t0=ctx.currentTime+0.08;b0=beat;idx=findIdx(beat);playing=true;timer=setInterval(tick,25);$('gt-play').innerHTML=ICS+'Pause'}
 function stop(){if(playing&&ctx)beat=nowBeat();playing=false;clearInterval(timer);$('gt-play').innerHTML=ICP+'Jouer'}
 window.GT_stop=()=>{if(playing)stop()};
 const grid=$('gt-bars');
